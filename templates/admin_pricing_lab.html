@@ -1,0 +1,375 @@
+{# templates/admin_pricing_lab.html #}
+{% extends "base.html" %}
+{% block title %}Laboratorio de precios · Carstrip{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-lg-5">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-1">Laboratorio de precios de renta</h3>
+      <p class="text-muted small mb-0">
+        Panel interno (solo admin) para explorar y simular tarifas por día usando un modelo de regresión polinómica.
+      </p>
+    </div>
+    <span class="badge bg-warning text-dark">
+      <i class="bi bi-shield-lock me-1"></i> Solo administradores
+    </span>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- CONTROLES DEL MODELO -->
+    <div class="col-12 col-lg-4">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Ajustes del modelo</h5>
+
+          <form method="get" class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                Grado del polinomio
+              </label>
+              <select name="grado" class="form-select form-select-sm">
+                {% for g in range(1,6) %}
+                  <option value="{{ g }}" {% if grado==g %}selected{% endif %}>
+                    {{ g }} {% if g==1 %}(recta){% elif g==2 %}(curvas suaves){% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                Porción de datos para prueba
+              </label>
+              <select name="test_size" class="form-select form-select-sm">
+                {% for t in [0.1,0.15,0.2,0.25,0.3,0.4,0.5] %}
+                  <option value="{{ t }}" {% if test_size==t %}selected{% endif %}>
+                    {{ (t*100)|round|int }}% de prueba
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                Repeticiones para importancia de variables
+              </label>
+              <select name="repeticiones" class="form-select form-select-sm">
+                {% for r in [3,5,8,10,15,20] %}
+                  <option value="{{ r }}" {% if repeticiones==r %}selected{% endif %}>
+                    {{ r }} repeticiones
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 d-grid">
+              <button type="submit" class="btn btn-aurora btn-sm">
+                <i class="bi bi-arrow-repeat me-1"></i> Re-entrenar modelo
+              </button>
+            </div>
+
+            <div class="col-12">
+              <p class="text-muted small mb-0">
+                Cada vez que cambias estos parámetros se reentrena el modelo con un dataset interno simulado
+                de vehículos Carstrip.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS Y ESTADO -->
+    <div class="col-12 col-lg-8">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Qué tan bien está funcionando el modelo</h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3 bg-dark bg-opacity-50">
+                <div class="small text-muted mb-1">RMSE (error típico)</div>
+                <div class="fw-bold fs-5">
+                  ${{ metrics.rmse|round|int }} MXN
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3 bg-dark bg-opacity-50">
+                <div class="small text-muted mb-1">MAE (error medio)</div>
+                <div class="fw-bold fs-5">
+                  ${{ metrics.mae|round|int }} MXN
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3 bg-dark bg-opacity-50">
+                <div class="small text-muted mb-1">R² Entrenamiento</div>
+                <div class="fw-bold fs-5">
+                  {{ '%.2f'|format(metrics.r2_train) }}
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3 bg-dark bg-opacity-50">
+                <div class="small text-muted mb-1">R² Prueba</div>
+                <div class="fw-bold fs-5">
+                  {{ '%.2f'|format(metrics.r2_test) }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% if status_type == 'warning' %}
+            <div class="alert alert-warning small mb-0">
+              <i class="bi bi-exclamation-triangle me-1"></i> {{ status_msg }}
+            </div>
+          {% elif status_type == 'info' %}
+            <div class="alert alert-info small mb-0">
+              <i class="bi bi-info-circle me-1"></i> {{ status_msg }}
+            </div>
+          {% else %}
+            <div class="alert alert-success small mb-0">
+              <i class="bi bi-check-circle me-1"></i> {{ status_msg }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW DE DATOS -->
+    <div class="col-12">
+      <div class="card card-elev">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Datos internos simulados (vista rápida)</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-dark table-striped align-middle mb-0">
+              <thead>
+                <tr>
+                  {% for col in df_columns %}
+                    <th class="small">{{ col }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in df_records %}
+                  <tr>
+                    {% for col in df_columns %}
+                      <td class="small">{{ row[col] }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted small mt-2 mb-0">
+            Estos datos representan combinaciones de marca, segmento, ciudad, año, kilómetros, demanda y fin de semana.
+            No leen nada de la base real, son escenarios tipo sandbox.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICAS PRINCIPALES -->
+    <div class="col-12 col-xl-7">
+      <div class="card card-elev mb-4">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Precio real vs estimado</h5>
+          <div class="chart-container">
+            {{ fig_scatter|safe }}
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <div class="card card-elev h-100">
+            <div class="card-body">
+              <h6 class="fw-semibold mb-2">Errores vs predicción</h6>
+              {{ fig_res|safe }}
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="card card-elev h-100">
+            <div class="card-body">
+              <h6 class="fw-semibold mb-2">Distribución de errores</h6>
+              {{ fig_hist|safe }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPORTANCIA + 3D -->
+    <div class="col-12 col-xl-5">
+      <div class="card card-elev mb-4">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Importancia de variables</h5>
+          {{ fig_imp|safe }}
+          <p class="text-muted small mb-0 mt-2">
+            Mientras más baja el R² al barajar una variable, más impacto tiene en el precio de renta.
+          </p>
+        </div>
+      </div>
+
+      <div class="card card-elev">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Vista 3D: Año · Kilómetros · Precio</h5>
+          {{ fig_3d|safe }}
+        </div>
+      </div>
+    </div>
+
+    <!-- PREDICCIÓN INTERACTIVA SENCILLA -->
+    <div class="col-12">
+      <div class="card card-elev">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">Calcula una tarifa con tus propios valores</h5>
+
+          <!-- ⚡ Solo añadimos id al form -->
+          <form method="get" class="row g-3 align-items-end" id="tarifa-form">
+            <input type="hidden" name="grado" value="{{ grado }}">
+            <input type="hidden" name="test_size" value="{{ test_size }}">
+            <input type="hidden" name="repeticiones" value="{{ repeticiones }}">
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">Segmento</label>
+              <select name="in_segmento" class="form-select form-select-sm">
+                {% for seg in segmentos %}
+                  <option value="{{ seg }}" {% if in_segmento==seg %}selected{% endif %}>
+                    {{ seg }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">Ciudad</label>
+              <select name="in_ciudad" class="form-select form-select-sm">
+                {% for c in ciudades %}
+                  <option value="{{ c }}" {% if in_ciudad==c %}selected{% endif %}>
+                    {{ c }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">Transmisión</label>
+              <select name="in_trans" class="form-select form-select-sm">
+                {% for t in transmisiones %}
+                  <option value="{{ t }}" {% if in_trans==t %}selected{% endif %}>
+                    {{ t }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">¿Fin de semana?</label>
+              <select name="in_fin" class="form-select form-select-sm">
+                <option value="no" {% if in_fin=='no' %}selected{% endif %}>No</option>
+                <option value="sí" {% if in_fin=='sí' %}selected{% endif %}>Sí</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">Año del vehículo</label>
+              <input type="number" name="in_anio"
+                     class="form-control form-control-sm"
+                     min="2016" max="2025"
+                     value="{{ in_anio }}">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">Kilómetros</label>
+              <input type="number" name="in_km"
+                     class="form-control form-control-sm"
+                     min="10000" max="180000" step="5000"
+                     value="{{ in_km }}">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-semibold">
+                Demanda (0.6 = baja · 1.3 = alta)
+              </label>
+              <input type="number" name="in_demanda"
+                     step="0.05" min="0.6" max="1.3"
+                     class="form-control form-control-sm"
+                     value="{{ '%.2f'|format(in_demanda) }}">
+            </div>
+
+            <div class="col-12 col-md-3 d-grid">
+              <button class="btn btn-neon btn-sm" type="submit">
+                <i class="bi bi-calculator me-1"></i> Calcular tarifa
+              </button>
+            </div>
+          </form>
+
+          <!-- ⚡ Solo añadimos id al bloque de resultado -->
+          <div class="mt-3" id="tarifa-block">
+            <div class="h4 fw-bold mb-1">
+              Tarifa estimada por día:
+              <span class="text-aurora">
+                ${{ '%.2f'|format(prediccion) }} MXN
+              </span>
+            </div>
+            <p class="text-muted small mb-0">
+              Tip: sube el <strong>año</strong> o la <strong>demanda</strong> → suele subir el precio.
+              Más <strong>kilómetros</strong> → suele bajar. Fin de semana y ciertas ciudades también levantan la tarifa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 🔥 Script para calcular sin recargar la página -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('tarifa-form');
+  if (!form) return;
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); // Evita el refresh completo
+
+    const formData = new FormData(form);
+    const params = new URLSearchParams();
+
+    for (const [key, value] of formData.entries()) {
+      params.append(key, value);
+    }
+
+    const url = window.location.pathname + '?' + params.toString();
+
+    fetch(url, {
+      method: 'GET',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(resp => resp.text())
+    .then(html => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const newBlock = doc.getElementById('tarifa-block');
+      const currentBlock = document.getElementById('tarifa-block');
+      if (newBlock && currentBlock) {
+        currentBlock.innerHTML = newBlock.innerHTML;
+      }
+    })
+    .catch(err => {
+      console.error('Error calculando tarifa:', err);
+    });
+  });
+});
+</script>
+
+{% endblock %}

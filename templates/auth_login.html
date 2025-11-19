@@ -1,0 +1,33 @@
+{# templates/auth_login.html #}
+{% extends "base.html" %}
+{% set hide_nav = true %}
+{% block title %}Iniciar sesión · Carstrip{% endblock %}
+
+{% block content %}
+<div class="auth-hero">
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+</div>
+
+<div class="container d-flex justify-content-center align-items-center min-vh-75">
+  <div class="card glass card-auth shadow-soft p-4 p-md-5">
+    <h1 class="h4 fw-bold mb-1 neon-text">¡Bienvenido!</h1>
+    <p class="text-secondary mb-4">Accede a tu panel Carstrip</p>
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="row g-3">
+      <div class="col-12">
+        <label class="form-label">Usuario</label>
+        <input type="text" name="usuario" class="form-control form-control-glass" required autofocus>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Contraseña</label>
+        <input type="password" name="password" class="form-control form-control-glass" required>
+      </div>
+      <div class="d-grid gap-2 mt-2">
+        <button class="btn btn-neon btn-lg" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión</button>
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-ghost">Crear cuenta</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,396 @@
+{# templates/users_admin_list.html #}
+{% extends "base.html" %}
+{% block title %}Usuarios · Carstrip{% endblock %}
+
+{% block content %}
+
+<style>
+  .users-filter-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .users-filter-card {
+    width: 100%;
+    max-width: 1300px;
+    border-radius: 1rem;
+  }
+
+  .users-filter-card .card-body {
+    padding: 1rem 1.1rem 0.9rem;
+  }
+
+  .users-filter-label {
+    font-size: 0.8rem;
+    color: var(--bs-gray-400);
+    margin-bottom: 0.15rem;
+  }
+
+  .users-filter-input {
+    min-height: 2.4rem;
+    font-size: 0.9rem;
+  }
+
+  .btn-filter-main {
+    min-height: 2.4rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .users-filter-actions {
+    align-items: center;
+  }
+
+  .users-filter-chips {
+    font-size: 0.8rem;
+  }
+
+  .users-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.25);
+    color: var(--bs-gray-200);
+    text-decoration: none;
+    margin-right: 0.25rem;
+  }
+
+  .users-filter-chip i {
+    font-size: 0.75rem;
+  }
+
+  #users-import-panel,
+  #users-export-panel {
+    font-size: 0.8rem;
+  }
+</style>
+
+<div class="py-3">
+  <!-- TÍTULO + BOTÓN NUEVO -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 mb-0">Usuarios</h1>
+      <div class="text-muted">Administra cuentas y roles</div>
+      {% if total is not none %}
+      <div class="text-muted small">Total: {{ total }}</div>
+      {% endif %}
+    </div>
+    <a class="btn btn-aurora" href="{{ url_for('users.create_user') }}">
+      <i class="bi bi-plus-circle me-1"></i> Nuevo usuario
+    </a>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="users-filter-wrapper">
+    <div class="card card-elev users-filter-card">
+      <div class="card-body">
+        <form class="row g-2 align-items-end"
+              method="get"
+              action="{{ url_for('users.admin_list') }}">
+
+          <!-- Buscar -->
+          <div class="col-12">
+            <label class="form-label users-filter-label">Buscar</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text"
+                     name="q"
+                     value="{{ q or '' }}"
+                     class="form-control users-filter-input"
+                     placeholder="Usuario">
+            </div>
+          </div>
+
+          <!-- Rol -->
+          <div class="col-6 col-md-3">
+            <label class="form-label users-filter-label">Rol</label>
+            <select class="form-select users-filter-input" name="rol">
+              <option value="">Todos</option>
+              {% for r in roles_opts %}
+                <option value="{{ r }}" {% if rol == r %}selected{% endif %}>
+                  {{ r|capitalize }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Fecha desde -->
+          <div class="col-6 col-md-3">
+            <label class="form-label users-filter-label">Desde</label>
+            <input type="date"
+                   name="date_from"
+                   value="{{ date_from or '' }}"
+                   class="form-control users-filter-input">
+          </div>
+
+          <!-- Fecha hasta -->
+          <div class="col-6 col-md-3">
+            <label class="form-label users-filter-label">Hasta</label>
+            <input type="date"
+                   name="date_to"
+                   value="{{ date_to or '' }}"
+                   class="form-control users-filter-input">
+          </div>
+
+          <!-- Botones filtros + Importar/Exportar -->
+          <div class="col-6 col-md-3">
+            <div class="d-flex gap-2 justify-content-end users-filter-actions flex-wrap">
+              <button class="btn btn-outline-light btn-filter-main flex-grow-1" type="submit">
+                <i class="bi bi-funnel me-1"></i> Aplicar
+              </button>
+
+              <a class="btn btn-outline-secondary btn-filter-main"
+                 href="{{ url_for('users.admin_list') }}"
+                 title="Limpiar filtros">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </a>
+
+              <!-- Botón IMPORTAR (abre panel) -->
+              <button type="button"
+                      class="btn btn-outline-success btn-filter-main"
+                      onclick="toggleUsersImportPanel()"
+                      title="Importar usuarios">
+                <i class="bi bi-box-arrow-in-down me-1"></i> Imp.
+              </button>
+
+              <!-- Botón EXPORTAR (abre panel) -->
+              <button type="button"
+                      class="btn btn-outline-info btn-filter-main"
+                      onclick="toggleUsersExportPanel()"
+                      title="Exportar usuarios">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Exp.
+              </button>
+            </div>
+          </div>
+
+          <!-- Chips -->
+          <div class="col-12 mt-2 users-filter-chips">
+            {% if q %}
+              <span class="users-filter-chip">
+                <span class="text-muted">Texto:</span> <strong>{{ q }}</strong>
+                <a href="{{ url_for('users.admin_list',
+                                     q='',
+                                     rol=rol,
+                                     date_from=date_from,
+                                     date_to=date_to) }}"
+                   class="text-decoration-none text-light">
+                  <i class="bi bi-x-lg"></i>
+                </a>
+              </span>
+            {% endif %}
+
+            {% if rol %}
+              <span class="users-filter-chip">
+                <span class="text-muted">Rol:</span> <strong>{{ rol|capitalize }}</strong>
+                <a href="{{ url_for('users.admin_list',
+                                     q=q,
+                                     rol='',
+                                     date_from=date_from,
+                                     date_to=date_to) }}"
+                   class="text-decoration-none text-light">
+                  <i class="bi bi-x-lg"></i>
+                </a>
+              </span>
+            {% endif %}
+
+            {% if date_from %}
+              <span class="users-filter-chip">
+                <span class="text-muted">Desde:</span> <strong>{{ date_from }}</strong>
+                <a href="{{ url_for('users.admin_list',
+                                     q=q,
+                                     rol=rol,
+                                     date_from='',
+                                     date_to=date_to) }}"
+                   class="text-decoration-none text-light">
+                  <i class="bi bi-x-lg"></i>
+                </a>
+              </span>
+            {% endif %}
+
+            {% if date_to %}
+              <span class="users-filter-chip">
+                <span class="text-muted">Hasta:</span> <strong>{{ date_to }}</strong>
+                <a href="{{ url_for('users.admin_list',
+                                     q=q,
+                                     rol=rol,
+                                     date_from=date_from,
+                                     date_to='') }}"
+                   class="text-decoration-none text-light">
+                  <i class="bi bi-x-lg"></i>
+                </a>
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Panel IMPORTAR (oculto por defecto) -->
+          <div class="col-12 mt-2 d-none" id="users-import-panel">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-muted">Importar usuarios desde:</span>
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button"
+                        class="btn btn-outline-light"
+                        onclick="startUsersImport('excel')">
+                  <i class="bi bi-file-earmark-excel me-1"></i> Excel (.xlsx)
+                </button>
+                <button type="button"
+                        class="btn btn-outline-light"
+                        onclick="startUsersImport('csv')">
+                  <i class="bi bi-filetype-csv me-1"></i> CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel EXPORTAR (oculto por defecto) -->
+          <div class="col-12 mt-2 d-none" id="users-export-panel">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-muted">Exportar usuarios como:</span>
+              <div class="btn-group btn-group-sm" role="group">
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('users.export_users',
+                                    fmt='excel',
+                                    q=q,
+                                    rol=rol,
+                                    date_from=date_from,
+                                    date_to=date_to) }}">
+                  <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('users.export_users',
+                                    fmt='csv',
+                                    q=q,
+                                    rol=rol,
+                                    date_from=date_from,
+                                    date_to=date_to) }}">
+                  <i class="bi bi-filetype-csv me-1"></i> CSV
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('users.export_users',
+                                    fmt='json',
+                                    q=q,
+                                    rol=rol,
+                                    date_from=date_from,
+                                    date_to=date_to) }}">
+                  <i class="bi bi-filetype-json me-1"></i> JSON
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('users.export_users',
+                                    fmt='pdf',
+                                    q=q,
+                                    rol=rol,
+                                    date_from=date_from,
+                                    date_to=date_to) }}">
+                  <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card card-elev">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-aurora mb-0 align-middle">
+          <thead>
+            <tr>
+              <th style="width: 40%">Usuario</th>
+              <th style="width: 20%">Rol</th>
+              <th style="width: 25%">Creado</th>
+              <th class="text-end" style="width: 15%">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td class="fw-semibold">{{ r.usuario }}</td>
+              <td><span class="badge text-bg-secondary">{{ r.rol|capitalize }}</span></td>
+              <td class="text-muted small">{{ r.createdAt or '' }}</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-aurora me-1"
+                   href="{{ url_for('users.edit_user', usuario=r.usuario) }}">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form action="{{ url_for('users.delete_user', usuario=r.usuario) }}"
+                      method="post"
+                      class="d-inline"
+                      onsubmit="return confirm('¿Eliminar usuario {{ r.usuario }}?');">
+                  <button class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">Sin usuarios.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# IMPORT: formulario oculto #}
+<form id="users-import-form"
+      class="d-none"
+      method="post"
+      action="{{ url_for('users.import_users') }}"
+      enctype="multipart/form-data">
+  <input type="hidden" name="fmt" id="users-import-fmt">
+  <input type="file" name="file" id="users-import-file"
+         accept=".xlsx,.xls,.csv">
+</form>
+
+<script>
+  // Mostrar / ocultar panel de importación
+  function toggleUsersImportPanel() {
+    const panel = document.getElementById('users-import-panel');
+    if (!panel) return;
+    panel.classList.toggle('d-none');
+  }
+
+  // Mostrar / ocultar panel de exportación
+  function toggleUsersExportPanel() {
+    const panel = document.getElementById('users-export-panel');
+    if (!panel) return;
+    panel.classList.toggle('d-none');
+  }
+
+  // Iniciar import dependiendo del formato
+  function startUsersImport(fmt) {
+    const fmtInput = document.getElementById('users-import-fmt');
+    const fileInput = document.getElementById('users-import-file');
+    if (!fmtInput || !fileInput) return;
+
+    fmtInput.value = fmt;   // "excel" o "csv"
+    fileInput.value = '';   // reset
+    fileInput.click();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('users-import-file');
+    const form = document.getElementById('users-import-form');
+    const fmtInput = document.getElementById('users-import-fmt');
+
+    if (fileInput && form && fmtInput) {
+      fileInput.addEventListener('change', function () {
+        if (this.files && this.files.length > 0) {
+          form.submit();
+        }
+      });
+    }
+  });
+</script>
+
+{% endblock %}

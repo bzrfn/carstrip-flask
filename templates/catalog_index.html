@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Catálogo · Carstrip{% endblock %}
+
+{% block content %}
+
+<!-- ===== BARRA DE FILTROS FIJA ===== -->
+<div class="filter-bar glass border-gradient catalog-filter-fixed">
+  <form class="container py-3" method="get" action="{{ url_for('catalog.index') }}">
+    <div class="row g-2 align-items-end">
+
+      <!-- Buscador -->
+      <div class="col-12 col-lg-4">
+        <label class="form-label text-muted small mb-1">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ q or '' }}" class="form-control"
+                 placeholder="Placa, marca o tipo…">
+        </div>
+      </div>
+
+      <!-- Segmento -->
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label class="form-label text-muted small mb-1">Segmento</label>
+        <div class="pill-select">
+          <i class="bi bi-grid-1x2-fill ps-icon"></i>
+          <select class="form-select" name="seg">
+            <option value="">Todos</option>
+            {% for s in (segmentos or []) %}
+              <option value="{{ s }}" {% if seg == s %}selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Tipo -->
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label class="form-label text-muted small mb-1">Tipo</label>
+        <div class="pill-select">
+          <i class="bi bi-truck-front ps-icon"></i>
+          <select class="form-select" name="tipo">
+            <option value="">Todos</option>
+            {% for t in (tipos or []) %}
+              <option value="{{ t }}" {% if tipo == t %}selected{% endif %}>{{ t|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Combustible -->
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label class="form-label text-muted small mb-1">Combustible</label>
+        <div class="pill-select">
+          <i class="bi bi-fuel-pump-fill ps-icon"></i>
+          <select class="form-select" name="comb">
+            <option value="">Todos</option>
+            {% for c in (combustibles or []) %}
+              <option value="{{ c }}" {% if comb == c %}selected{% endif %}>{{ c|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="col-12 col-sm-6 col-lg-2 filter-actions d-grid d-lg-flex gap-2">
+        <button class="btn btn-aurora w-100 mb-1 mb-lg-0" type="submit">
+          <i class="bi bi-sliders me-1"></i> Aplicar
+        </button>
+        {# IMPORTANTE: Limpiar con reset=1 para borrar filtros y sesión #}
+        <a href="{{ url_for('catalog.index', reset=1) }}" class="btn btn-outline-aurora w-100">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar
+        </a>
+      </div>
+
+      <!-- Chips de filtros activos -->
+      <div class="col-12 mt-1">
+        <div class="d-flex flex-wrap gap-2">
+          {% if q %}
+            <a class="chip-filter text-decoration-none"
+               href="{{ url_for('catalog.index', q='', seg=seg, tipo=tipo, comb=comb, page=1) }}">
+              <span class="chip-label">Búsqueda</span>
+              <span class="chip-value">{{ q }}</span>
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+          {% if seg %}
+            <a class="chip-filter text-decoration-none"
+               href="{{ url_for('catalog.index', q=q, seg='', tipo=tipo, comb=comb, page=1) }}">
+              <span class="chip-label">Segmento</span>
+              <span class="chip-value">{{ seg|capitalize }}</span>
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+          {% if tipo %}
+            <a class="chip-filter text-decoration-none"
+               href="{{ url_for('catalog.index', q=q, seg=seg, tipo='', comb=comb, page=1) }}">
+              <span class="chip-label">Tipo</span>
+              <span class="chip-value">{{ tipo|capitalize }}</span>
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+          {% if comb %}
+            <a class="chip-filter text-decoration-none"
+               href="{{ url_for('catalog.index', q=q, seg=seg, tipo=tipo, comb='', page=1) }}">
+              <span class="chip-label">Combustible</span>
+              <span class="chip-value">{{ comb|capitalize }}</span>
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+
+<!-- Espaciador para que el contenido no se esconda bajo la barra fija -->
+<div class="catalog-filter-spacer"></div>
+
+<!-- ===== RESULTADOS ===== -->
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Resultados</h5>
+    <span class="text-muted small">{{ total or 0 }} vehículos</span>
+  </div>
+
+  {% if rows and rows|length %}
+    <div class="row g-3">
+      {% for v in rows %}
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="card card-elev h-100 overflow-hidden">
+          <div class="ratio ratio-16x9 bg-black">
+            <img
+              src="{{ url_for('static', filename='img/vehicles/' ~ (v._img or 'vehiculo-default.jpg')) }}"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/vehiculo-default.jpg') }}';"
+              class="w-100 h-100 object-fit-cover" alt="{{ v.marca }} {{ v.tipo }}">
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge bg-opacity-25 bg-primary text-light">
+                {{ v.segmento|default('-', true)|capitalize }}
+              </span>
+              <span class="text-muted small">{{ v.modelo or '—' }}</span>
+            </div>
+            <h6 class="mb-1">{{ v.marca }} · {{ v.tipo|capitalize }}</h6>
+            <div class="text-muted small mb-2">
+              <i class="bi bi-fuel-pump me-1"></i>{{ v.combustible|capitalize }} ·
+              <i class="bi bi-palette2 ms-2 me-1"></i>{{ v.color|capitalize }}
+            </div>
+            <div class="mt-auto d-flex justify-content-between align-items-end">
+              <div class="fw-semibold">
+                ${{ '%.0f'|format(v.precio_dia or 0) }} <span class="text-muted small">/día</span>
+              </div>
+              <a href="{{ url_for('catalog.detail',
+                                  vid=v._id,
+                                  page=page,
+                                  q=q,
+                                  seg=seg,
+                                  tipo=tipo,
+                                  comb=comb) }}"
+                 class="btn btn-outline-aurora btn-sm">
+                Detalles
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if pages and pages > 1 %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+          <a class="page-link"
+             href="{{ url_for('catalog.index', q=q, seg=seg, tipo=tipo, comb=comb, page=page-1) }}">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% for p in range(1, pages+1) %}
+          {% if p == 1 or p == pages or (p >= page-2 and p <= page+2) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+              <a class="page-link"
+                 href="{{ url_for('catalog.index', q=q, seg=seg, tipo=tipo, comb=comb, page=p) }}">{{ p }}</a>
+            </li>
+          {% elif p == 2 and page > 4 %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% elif p == pages-1 and page < pages-3 %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if page >= pages %}disabled{% endif %}">
+          <a class="page-link"
+             href="{{ url_for('catalog.index', q=q, seg=seg, tipo=tipo, comb=comb, page=page+1) }}">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="card card-elev p-4 text-center">
+      <i class="bi bi-binoculars fs-3 mb-2 d-block"></i>
+      <p class="text-muted mb-2">No encontramos vehículos con esos filtros.</p>
+      {# Aquí también usamos reset=1 para limpiar todo #}
+      <a href="{{ url_for('catalog.index', reset=1) }}" class="btn btn-outline-aurora">
+        Limpiar filtros
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

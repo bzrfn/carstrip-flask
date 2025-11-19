@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card hero-card">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="fw-bold mb-1">Bienvenido, {{ usuario }}</h3>
+          <p class="text-secondary mb-0">Selecciona una opción para continuar.</p>
+        </div>
+        <img src="https://cdn.jsdelivr.net/gh/tabler/tabler-icons/icons/rocket.svg" width="56" height="56" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <a class="card card-link h-100" href="{{ url_for('branches.map_view') }}">
+      <div class="card-body">
+        <h5 class="fw-bold mb-1">Sucursales</h5>
+        <p class="text-secondary">Mapa interactivo de sedes.</p>
+      </div>
+    </a>
+  </div>
+
+  {% if rol == 'admin' %}
+  <div class="col-md-4">
+    <a class="card card-link h-100" href="{{ url_for('vehicles.list_vehicles') }}">
+      <div class="card-body">
+        <h5 class="fw-bold mb-1">Vehículos (CRUD)</h5>
+        <p class="text-secondary">Alta, edición, eliminación.</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-4">
+    <a class="card card-link h-100" href="{{ url_for('branches.admin_list') }}">
+      <div class="card-body">
+        <h5 class="fw-bold mb-1">Sucursales (CRUD)</h5>
+        <p class="text-secondary">Gestiona sedes y ubicaciones.</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-4">
+    <a class="card card-link h-100" href="{{ url_for('operations.index') }}">
+      <div class="card-body">
+        <h5 class="fw-bold mb-1">Operaciones</h5>
+        <p class="text-secondary">10 cálculos operativos.</p>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Mapa de sucursales · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 fw-bold mb-0">
+      <i class="bi bi-geo-alt me-2 neon-text"></i>Mapa de sucursales
+    </h1>
+  </div>
+
+  <div class="card glass card-elev">
+    <div class="card-body">
+      <div id="map" style="height: 520px; border-radius: 16px;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const sucs = {{ sucs|tojson|safe }};
+
+    const map = L.map('map').setView([22.0, -102.0], 5);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    sucs.forEach(s => {
+      if (!s.lat || !s.lng) return;
+
+      const m = L.marker([s.lat, s.lng]).addTo(map);
+      const count = s.count_veh || 0;
+
+      const popupHtml = `
+        <div class="branch-popup" style="min-width:230px;">
+          <strong class="d-block mb-1">${s.nombre}</strong>
+          <small class="d-block text-muted mb-1">${s.direccion || ''}</small>
+          <small class="d-block text-muted mb-2">${s.telefono || ''}</small>
+
+          <span class="badge bg-primary rounded-pill mb-2">
+            ${count} vehículo(s) disponible(s)
+          </span>
+
+          <button type="button"
+            class="btn btn-neon btn-sm w-100 shadow-sm"
+            style="border-radius:999px;"
+            onclick="window.location='${s.url_veh}'">
+            <i class="bi bi-car-front me-1"></i>
+            Ver vehículos de esta sucursal
+          </button>
+        </div>
+      `;
+
+      m.bindPopup(popupHtml);
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{# templates/admin_contactos.html #}
+{% extends "base.html" %}
+{% block title %}Mensajes de contacto · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">
+        <i class="bi bi-inbox me-2"></i> Mensajes de contacto
+      </h1>
+      <p class="text-muted mb-0 small">
+        Mensajes recibidos desde el formulario de contacto de Carstrip.
+      </p>
+    </div>
+  </div>
+
+  <div class="card card-elev glass">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark table-sm">
+            <tr>
+              <th class="small">#</th>
+              <th class="small">Nombre</th>
+              <th class="small">Correo</th>
+              <th class="small">Mensaje</th>
+              <th class="small">Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for msg in mensajes %}
+              <tr>
+                <td class="small text-muted">{{ loop.index }}</td>
+                <td class="small">{{ msg.nombre }}</td>
+                <td class="small">
+                  {% if msg.email %}
+                    <a href="mailto:{{ msg.email }}">{{ msg.email }}</a>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="small" style="max-width: 380px;">
+                  {{ msg.mensaje|truncate(150) }}
+                </td>
+                <td class="small text-nowrap text-muted">
+                  {% if msg.created_at %}
+                    {{ msg.created_at.strftime('%d/%m/%Y %H:%M') }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted small py-3">
+                  Aún no se han recibido mensajes.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

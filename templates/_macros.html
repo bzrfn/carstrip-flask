@@ -1,0 +1,31 @@
+{# templates/_macros.html #}
+{% macro pagination(page, pages, endpoint, q, only_str, per_page) -%}
+  <nav aria-label="Paginación" class="mt-3">
+    <ul class="pagination justify-content-center mb-0">
+      {# Prev #}
+      {% set prev_p = 1 if page <= 1 else page - 1 %}
+      <li class="page-item {{ 'disabled' if page <= 1 }}">
+        <a class="page-link"
+           href="{{ url_for(endpoint, page=prev_p, q=q, only=only_str, per_page=per_page) }}"
+           tabindex="-1">«</a>
+      </li>
+
+      {# Números alrededor de la página actual #}
+      {% set start = 1 if page - 2 < 1 else page - 2 %}
+      {% set end   = pages if page + 2 > pages else page + 2 %}
+      {% for p in range(start, end + 1) %}
+        <li class="page-item {{ 'active' if p == page }}">
+          <a class="page-link"
+             href="{{ url_for(endpoint, page=p, q=q, only=only_str, per_page=per_page) }}">{{ p }}</a>
+        </li>
+      {% endfor %}
+
+      {# Next #}
+      {% set next_p = pages if page >= pages else page + 1 %}
+      <li class="page-item {{ 'disabled' if page >= pages }}">
+        <a class="page-link"
+           href="{{ url_for(endpoint, page=next_p, q=q, only=only_str, per_page=per_page) }}">»</a>
+      </li>
+    </ul>
+  </nav>
+{%- endmacro %}

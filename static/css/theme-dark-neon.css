@@ -1,0 +1,66 @@
+/* Fondo degradado nocturno */
+.bg-gradient-dark {
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(71, 43, 255, 0.25), transparent 60%),
+                radial-gradient(1200px 600px at 110% 10%, rgba(0, 174, 255, 0.2), transparent 60%),
+                linear-gradient(160deg, #0b0f17 0%, #0a0e15 100%);
+    min-height: 100vh;
+    color: #e6e6e9;
+  }
+  
+  /* Glass effect */
+  .glass {
+    background: rgba(18, 22, 32, 0.55);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+  }
+  
+  /* Cartas elevadas */
+  .card-elev { border-radius: 16px; }
+  .shadow-soft { box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+  
+  /* Auth hero glow */
+  .auth-hero { position: relative; height: 0; }
+  .glow { position: absolute; filter: blur(90px); opacity: 0.6; z-index: 0; }
+  .glow-1 { width: 420px; height: 420px; background: #5a54ff; top: -80px; left: -60px; }
+  .glow-2 { width: 380px; height: 380px; background: #00d4ff; top: 40px; right: -60px; }
+  
+  /* Neon */
+  .neon-text { color: #9b9bff; text-shadow: 0 0 12px rgba(91, 128, 255, .6); }
+  
+  /* Botón principal neon */
+  .btn-neon {
+    --c1: #6c63ff; --c2: #00d4ff;
+    color: #0b0f17; font-weight: 600; border: none;
+    background: linear-gradient(90deg, var(--c1), var(--c2));
+    border-radius: 12px;
+  }
+  .btn-neon:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-ghost { color: #e6e6e9; border: 1px solid rgba(255,255,255,0.15); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+  
+  /* Form glass */
+  .form-control-glass, .form-select.form-control-glass {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #e6e6e9;
+  }
+  .form-control-glass:focus, .form-select.form-control-glass:focus {
+    box-shadow: 0 0 0 .2rem rgba(108, 99, 255, .25);
+    border-color: #6c63ff;
+  }
+  
+  /* Tabla */
+  .table-gradient th {
+    background: linear-gradient(90deg, rgba(108,99,255,0.25), rgba(0,212,255,0.18));
+    border-bottom: 0;
+  }
+  .table > :not(caption) > * > * { border-bottom-color: rgba(255,255,255,0.06); }
+  
+  /* Cards KPI */
+  .card-kpi .display-6 { letter-spacing: .5px; }
+  
+  /* Auth card */
+  .card-auth { max-width: 520px; width: 100%; position: relative; z-index: 1; }
+  .min-vh-75 { min-height: 75vh; }
+  

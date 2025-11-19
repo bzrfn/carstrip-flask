@@ -1,0 +1,1248 @@
+/* ===========================
+   TEMA OSCURO "AURORA"
+   =========================== */
+
+   :root {
+    --bg: #0b1020;
+    --bg-elev: #12182a;
+    --panel: #12182a;
+    --text: #e6e9f1;
+    --muted: #9aa3b2;
+    --border: rgba(255,255,255,.08);
+    --primary: #7c4dff;    /* violeta */
+    --primary-2: #00e5ff;  /* cian */
+    --accent: #00ffa6;     /* menta */
+    --danger: #ff4d6d;
+  
+    /* gradiente aurora */
+    --g1: #7c4dff;
+    --g2: #00e5ff;
+    --g3: #00ffa6;
+    --g4: #ff8ad4;
+  }
+  
+  html, body {
+    height: 100%;
+    background: radial-gradient(1200px 700px at 10% -10%, rgba(124,77,255,.25), transparent 60%),
+                radial-gradient(900px 600px at 110% 0%, rgba(0,229,255,.18), transparent 55%),
+                var(--bg);
+    color: var(--text);
+  }
+  
+  a, .nav-link { color: #cbd6ff; }
+  a:hover, .nav-link:hover { color: #e8ecff; }
+  
+  /* ===========================
+     NAVBAR
+     =========================== */
+  .navbar-aurora {
+    background: linear-gradient(180deg, rgba(18,24,42,.85), rgba(18,24,42,.65) 60%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2000; /* por encima de cartas, mapas y capas de fondo */
+  }
+  
+  .navbar-brand {
+    letter-spacing: .4px;
+    font-size: 1.05rem;
+  }
+  
+  .brand-dot {
+    display: inline-block;
+    width: .7rem; height: .7rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff 20%, var(--accent) 40%, var(--primary) 70%);
+    box-shadow: 0 0 16px rgba(124,77,255,.7), 0 0 32px rgba(0,229,255,.5);
+  }
+  
+  .nav-link {
+    padding: .45rem .8rem !important;
+    border-radius: .6rem;
+    transition: all .2s ease;
+  }
+  .nav-link.active,
+  .nav-link:focus,
+  .nav-link:hover {
+    background: rgba(255,255,255,.06);
+    color: #fff !important;
+  }
+  
+  /* botones */
+  .btn-aurora {
+    color: #0b1020;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    border: none;
+    box-shadow: 0 10px 20px rgba(124,77,255,.35);
+  }
+  .btn-aurora:hover {
+    filter: brightness(1.05);
+  }
+  .btn-outline-aurora {
+    color: #e6e9f1;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.04);
+  }
+  .btn-outline-aurora:hover {
+    background: rgba(255,255,255,.09);
+    border-color: rgba(124,77,255,.35);
+  }
+  
+  /* dropdowns: SIEMPRE por encima */
+  .dropdown-menu-aurora,
+  .dropdown-menu {
+    background: rgba(16,22,38,.96);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    z-index: 2050 !important; /* > modal-backdrop y offcanvas */
+    will-change: transform, opacity;
+    transform: translate3d(0,0,0);
+  }
+  .dropdown-menu-aurora .dropdown-item {
+    color: var(--text);
+    border-radius: 8px;
+    padding: .5rem .75rem;
+  }
+  .dropdown-menu-aurora .dropdown-item:hover {
+    background: rgba(255,255,255,.06);
+    color: #fff;
+  }
+  .dropdown-divider {
+    border-color: var(--border);
+  }
+  
+  /* ===========================
+     CHIP DE USUARIO + MENÚ
+     =========================== */
+  .chip-user-aurora {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .35rem .75rem;
+    border-radius: 2rem;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    transition: all .25s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+  .chip-user-aurora::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, var(--g1), var(--g2), var(--g3), var(--g4));
+    opacity: .35;
+    z-index: -1;
+    filter: blur(16px);
+    transform: scale(1.5);
+    animation: auroraGlow 6s linear infinite alternate;
+  }
+  @keyframes auroraGlow {
+    0%   { transform: scale(1.5) translateX(-10%); opacity: .3; }
+    50%  { transform: scale(1.7) translateX(10%);  opacity: .45; }
+    100% { transform: scale(1.5) translateX(-10%); opacity: .3; }
+  }
+  .chip-user-aurora:hover {
+    background: rgba(255,255,255,.09);
+    border-color: rgba(124,77,255,.35);
+    transform: translateY(-1px);
+  }
+  
+  .chip-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: #0a0e16;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 0 10px rgba(124,77,255,.4);
+  }
+  .chip-info { display: flex; flex-direction: column; line-height: 1.1; }
+  .chip-name {
+    font-weight: 600;
+    color: #fff;
+    font-size: .95rem;
+    letter-spacing: .3px;
+  }
+  .chip-role {
+    font-size: .8rem;
+    text-transform: uppercase;
+    color: var(--primary-2);
+    letter-spacing: .6px;
+    font-weight: 500;
+    opacity: .9;
+  }
+  .chevron { font-size: .85rem; color: var(--muted); }
+  
+  /* ===========================
+     TARJETAS / CONTENEDORES
+     =========================== */
+  .card-elev, .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.35);
+    color: var(--text);
+  }
+  .form-control, .form-select {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: rgba(124,77,255,.45);
+    box-shadow: 0 0 0 .2rem rgba(124,77,255,.15);
+    color: #fff;
+    background: rgba(255,255,255,.06);
+  }
+  
+  /* tablas */
+  .table-aurora {
+    --bs-table-bg: rgba(255,255,255,.02);
+    --bs-table-striped-bg: rgba(255,255,255,.04);
+    --bs-table-hover-bg: rgba(255,255,255,.06);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .table-aurora th { color: #f0f2fb; font-weight: 600; }
+  .table-aurora td, .table-aurora th { border-color: var(--border); }
+  
+  /* utilidades */
+  .text-muted { color: var(--muted) !important; }
+  
+  /* ===========================
+     ANTI-CLIPPING / STACKING
+     =========================== */
+  
+  /* Evitar que contenedores corten dropdowns */
+  .container, .container-fluid,
+  .card, .card-body,
+  main, header, footer,
+  .section, .content-wrapper {
+    overflow: visible !important;
+  }
+  
+  /* Capas del fondo Aurora SIEMPRE por detrás y sin bloquear clicks */
+  .aurora-layer,
+  .aurora-grain {
+    z-index: -1 !important;
+    pointer-events: none !important;
+  }
+  
+  /* (Opcional) Abrir dropdown al hover en escritorio */
+  @media (min-width: 992px) {
+    .dropdown:hover > .dropdown-menu { display: block; }
+    .dropdown-mega:hover > .dropdown-menu { display: block; }
+  }
+/* ====== Home (landing) ====== */
+.aurora-hero .gradient-text {
+    background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  
+  #homeCarousel .hero-img {
+    max-height: 360px;
+    object-fit: cover;
+    filter: saturate(1.05) contrast(1.05) brightness(.95);
+  }
+  
+  #homeCarousel .carousel-caption {
+    background: linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.55));
+    border-radius: 12px;
+    padding: .75rem 1rem;
+  }
+  
+  .icon-bubble {
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: #0b1020;
+    font-size: 1.2rem;
+    box-shadow: 0 10px 20px rgba(124,77,255,.25);
+  }
+  
+  .metric-card .metric-title {
+    font-size: .85rem; color: var(--muted);
+  }
+  .metric-card .metric-value {
+    font-size: 1.6rem; font-weight: 700; letter-spacing: .5px;
+  }
+/* ===== Filter Bar ===== */
+.filter-bar {
+  background: linear-gradient(180deg, rgba(18,24,42,.85), rgba(18,24,42,.75));
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+/* Select con icono dentro (pill) */
+.pill-select {
+  position: relative;
+}
+.pill-select .ps-icon {
+  position: absolute;
+  left: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .8;
+  pointer-events: none;
+}
+.pill-select .form-select {
+  padding-left: 2.2rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+}
+.pill-select .form-select:focus {
+  border-color: rgba(124,77,255,.45);
+  box-shadow: 0 0 0 .2rem rgba(124,77,255,.15);
+  background: rgba(255,255,255,.07);
+}
+
+/* Chip filtro aplicado */
+.chip-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all .2s ease;
+}
+.chip-filter:hover {
+  background: rgba(255,255,255,.1);
+  border-color: rgba(124,77,255,.35);
+}
+.chip-filter .chip-label {
+  color: var(--muted);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.chip-filter .chip-value {
+  font-weight: 600;
+}
+.chip-filter i {
+  font-size: .75rem;
+  opacity: .8;
+}
+
+/* Ratio helper */
+.ratio-16x9 { aspect-ratio: 16/9; }
+
+/* utility */
+.object-fit-cover { object-fit: cover; }
+
+/* ===== Ajuste de espacio entre botones de aplicar y limpiar ===== */
+.filter-bar .d-grid.gap-2.gap-lg-0 {
+  gap: 0.6rem !important;
+}
+
+@media (min-width: 992px) {
+  .filter-bar .d-grid.gap-2.gap-lg-0 {
+    gap: 0.8rem !important;
+  }
+}
+/* === WRAPPER FIJO (NO SE MUEVE) === */
+.catalog-filter-wrapper {
+  position: fixed;
+  top: 72px;       /* espacio debajo de tu navbar */
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  pointer-events: none; /* evita bugs de scroll */
+}
+
+/* === La barra en sí === */
+.catalog-filter {
+  pointer-events: auto;  /* vuelve a activar eventos en la barra */
+  border-radius: 16px;
+  padding: 10px 15px;
+  backdrop-filter: blur(12px);
+}
+
+/* Espaciador para empujar contenido */
+.catalog-filter-spacer {
+  height: 10px; /* antes 140px → ahora mucho más compacto */
+}
+
+/* Ajuste mobile */
+@media (max-width: 768px) {
+  .catalog-filter-spacer {
+    height: 110px; /* más pequeño pero cómodo en móvil */
+  }
+}
+/* Altura mínima agradable para cards del panel admin */
+.card-elev {
+  min-height: 230px;
+}
+/* === USER BUTTON ESTILIZADO === */
+.user-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 6px 14px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.user-pill:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Avatar circular */
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Nombre */
+.user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.3px;
+}
+
+/* Badge Admin */
+.user-role {
+  background: linear-gradient(90deg, #f7d34a, #ffb300);
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dropdown-menu[data-user-dropdown] {
+  backdrop-filter: blur(10px);
+  background: rgba(20, 20, 20, 0.85);
+  border-radius: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+/* ========== USER PILL (PERFIL) ========== */
+
+.user-pill {
+  background: rgba(10, 10, 15, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.22s ease-out;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.user-pill:hover {
+  background: rgba(20, 20, 28, 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Avatar circular */
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.25);
+}
+
+/* Nombre + rol texto suave */
+.user-name {
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.user-role-text {
+  font-size: 0.7rem;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Badge Admin */
+.user-role-badge {
+  background: linear-gradient(135deg, #f7d34a, #ffb300);
+  color: #111;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Iconito chevron sutil */
+.chevron-icon {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  opacity: 0.7;
+}
+
+.user-pill[aria-expanded="true"] .chevron-icon {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* ========== DROPDOWN USUARIO: ANIMACIÓN ========== */
+
+/* Estado base oculto sin animación */
+.user-dropdown-menu {
+  backdrop-filter: blur(12px);
+  background: rgba(15, 15, 22, 0.92);
+  border-radius: 14px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  transform-origin: top right;
+}
+
+/* Keyframes para animar al abrir */
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Cuando Bootstrap agrega .show, disparamos la animación */
+.user-dropdown-menu.show {
+  animation: dropdownFadeIn 0.18s ease-out;
+}
+
+/* Que los items se vean un poquito más futuristas */
+.user-dropdown-menu .dropdown-item {
+  font-size: 0.85rem;
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Header dentro del menú */
+.user-dropdown-menu .dropdown-header {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@keyframes userPillPulse {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(0, 255, 255, 0.25);
+  }
+  50% {
+    transform: scale(1);
+    box-shadow: 0 0 12px 2px rgba(0, 255, 255, 0.35);
+  }
+  100% {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 0 rgba(0, 255, 255, 0);
+  }
+}
+
+.user-pill {
+  animation: userPillPulse 0.6s ease-out 1;
+}
+/* ==============================
+   USER PILL & AVATAR ICON
+   ============================== */
+
+   .user-pill {
+    background: rgba(10, 10, 15, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.22s ease-out;
+  }
+  
+  .user-pill:hover {
+    background: rgba(20, 20, 28, 0.9);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+  
+  /* Avatar estilo redondo con ícono */
+  .user-avatar-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0077ff, #00d4ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(0, 225, 255, 0.35);
+  }
+  
+  .user-avatar-icon i {
+    font-size: 18px;
+    color: #fff;
+  }
+  
+  /* Nombre y rol */
+  .user-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+  
+  .user-role-text {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  
+  /* Badge Admin */
+  .user-role-badge {
+    background: linear-gradient(135deg, #f7d34a, #ffb300);
+    color: #111;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  
+  /* Chevron animado */
+  .chevron-icon {
+    transition: transform 0.2s ease;
+    opacity: 0.75;
+  }
+  
+  .user-pill[aria-expanded="true"] .chevron-icon {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+  
+  /* Dropdown animado */
+  .user-dropdown-menu {
+    backdrop-filter: blur(12px);
+    background: rgba(15, 15, 22, 0.92);
+    border-radius: 14px;
+    transform-origin: top right;
+  }
+  
+  .user-dropdown-menu.show {
+    animation: dropdownFadeIn 0.18s ease-out;
+  }
+  
+  @keyframes dropdownFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+/* ==== Secciones compactas para home_user ==== */
+
+.section-compact {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .section-compact {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Cartas compactas (menos padding) */
+.card-compact {
+  padding: 0.85rem 1rem !important;
+}
+
+.card-compact h3 {
+  margin-bottom: 0.75rem;
+}
+
+.card-compact p {
+  margin-bottom: 0;
+}
+
+/* Burbujas de icono pequeñas */
+.icon-bubble-sm {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.05rem;
+}
+
+/* Bloques internos de feature */
+.feature-mini:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 0.35rem;
+}
+
+/* Métricas internas dentro de una card (2x2) */
+.metric-card-inner {
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  background: rgba(15, 15, 25, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.metric-card-inner .metric-title {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-bottom: 0.15rem;
+}
+
+.metric-card-inner .metric-value {
+  line-height: 1.1;
+}
+
+/* Imagen integrada en la misma franja */
+.card-image-compact {
+  padding: 0;
+  border-radius: 1rem;
+}
+
+.card-image-compact img {
+  display: block;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+/* Ajuste general de rows dentro de section-compact */
+.section-compact .row.g-4 {
+  row-gap: 1.25rem;
+}
+.section-compact .row.g-3 {
+  row-gap: 1rem;
+}
+.section-compact .row.g-2 {
+  row-gap: 0.75rem;
+}
+
+/* Accordion más pegado (FAQ) */
+.accordion-compact .accordion-item {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.accordion-compact .accordion-button {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.accordion-compact .accordion-body {
+  padding-top: 0.5rem;
+  padding-bottom: 0.7rem;
+}
+/* --- Tarjeta izquierda fija (vehículo) --- */
+.fixed-left-card {
+  min-height: 540px !important;
+  max-height: 540px !important;
+  overflow: hidden;
+  position: sticky;
+  top: 96px;              /* ajusta si el navbar es más alto o bajo */
+}
+
+/* Imagen del vehículo en la tarjeta fija */
+.fixed-car-img {
+  max-height: 260px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Fondo para tarjeta de transferencia */
+.bg-transferencia {
+  background: radial-gradient(circle at top left, rgba(0, 123, 255, 0.35), rgba(0, 0, 0, 0.85));
+}
+
+/* Tarjeta PayPal con diseño más vistoso */
+.paypal-card {
+  background: linear-gradient(135deg, #0d47a1, #1976d2, #42a5f5);
+  box-shadow: 0 10px 25px rgba(13, 71, 161, 0.4);
+}
+
+/* Icono círculo PayPal */
+.paypal-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.25rem;
+}
+/* ========== RENTAR VEHÍCULO: COLUMNA IZQUIERDA FIJA ========== */
+
+/* Solo aplicamos en pantallas grandes (lg en adelante) */
+@media (min-width: 992px) {
+
+  /* Tomamos la PRIMERA columna grande (la de la izquierda) 
+     dentro del row de la página de renta */
+  .container .row.g-4 > .col-lg-5 {
+    position: sticky;
+    top: 96px;          /* ajusta este valor si tu navbar es más alta o más baja */
+    align-self: flex-start;
+    z-index: 2;         /* para que no quede por detrás de nada raro */
+  }
+}
+
+/* Opcional: que la imagen del vehículo se vea bonita y no se deforme */
+.rent-car-img {
+  max-height: 260px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+/* Asesor Carstrip */
+.chip-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+/* mini thumbnail en recomendaciones */
+.advisor-thumb {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.advisor-thumb img,
+.advisor-thumb .placeholder-thumb {
+  width: 100%;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.placeholder-thumb {
+  background: rgba(255, 255, 255, 0.04);
+}
+/* Botón especial para el Asesor de vehículo en el navbar */
+.navbar .nav-link-advisor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-weight: 500;
+  /* Fondo suave tipo highlight */
+  background: linear-gradient(
+    120deg,
+    rgba(255, 193, 7, 0.18),
+    rgba(0, 123, 255, 0.16)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.navbar .nav-link-advisor i {
+  font-size: 1rem;
+}
+
+/* Hover bonito */
+.navbar .nav-link-advisor:hover {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 193, 7, 0.3),
+    rgba(0, 123, 255, 0.3)
+  );
+  border-color: rgba(255, 255, 255, 0.35);
+  text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* En móvil que no se vea exagerado */
+@media (max-width: 991.98px) {
+  .navbar .nav-link-advisor {
+    margin-top: 0.25rem;
+    border-radius: 0.75rem;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+/* === Botón flotante para el Asesor de Vehículos === */
+.chatbot-fab {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 1080; /* por encima de cards y contenido */
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ffb84d, #ff6b6b);
+  color: #ffffff;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease,
+    opacity 0.18s ease;
+  opacity: 0.95;
+}
+
+.chatbot-fab:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  filter: brightness(1.08);
+  opacity: 1;
+}
+
+.chatbot-fab-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* Ajuste en pantallas muy pequeñas */
+@media (max-width: 576px) {
+  .chatbot-fab {
+    right: 1.1rem;
+    bottom: 1.1rem;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .chatbot-fab-icon {
+    font-size: 1.2rem;
+  }
+}
+/* Chatbot asesor - pequeños ajustes visuales */
+.card-elev {
+  /* Por si ya no lo tienes definido */
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(15, 15, 20, 0.88);
+  backdrop-filter: blur(18px);
+}
+
+.object-fit-cover {
+  object-fit: cover;
+}
+
+.alert-aurora-subtle {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* Imágenes del chatbot */
+
+/* Imagen principal de la recomendación */
+.chatbot-main-img {
+  border-radius: 0.75rem;            /* mismo estilo de las cards glass */
+  background-color: #111;            /* fondo oscuro mientras carga */
+}
+
+/* Tarjetas de otras opciones */
+.chatbot-option-card {
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+/* Mini imágenes de las otras opciones */
+.chatbot-option-thumb {
+  background-color: #111;
+}
+
+/* Por si tu bootstrap no trae esta clase, la aseguramos */
+.object-fit-cover {
+  object-fit: cover;
+}
+/* ===== Laboratorio de precios - Plotly ===== */
+
+.pricing-lab-chart {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  padding: 0.25rem;
+}
+
+/* Un poco más alta la 3D */
+.pricing-lab-chart-3d {
+  min-height: 320px;
+}
+
+/* Forzar que la gráfica se adapte al contenedor */
+.pricing-lab-chart > div,
+.pricing-lab-chart .js-plotly-plot {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Quitar fondos blancos del SVG de Plotly */
+.pricing-lab-chart .js-plotly-plot .plotly .main-svg {
+  background: transparent !important;
+}
+
+.pricing-lab-chart .js-plotly-plot .plotly .bg,
+.pricing-lab-chart .js-plotly-plot .plotly .cartesianlayer .bg {
+  fill: transparent !important;
+}
+
+/* Tooltips más "glass" si quieres afinar */
+.pricing-lab-chart .js-plotly-plot .hoverlayer .hovertext {
+  background-color: rgba(0, 0, 0, 0.85) !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+}
+
+/* Opcional: títulos un poco más finos y compactos */
+.pricing-lab-chart .js-plotly-plot .g-gtitle {
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+}
+/* Botones de filtro Activas / Archivadas */
+.btn-group .btn {
+  padding: 0.45rem 1rem !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  border-radius: 0.35rem !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+/* Estado normal */
+.btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: rgba(255, 255, 255, 0.75) !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Hover */
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+/* Active/selected */
+.btn-outline-light.active,
+.btn-outline-light:active,
+.show > .btn-outline-light.dropdown-toggle {
+  background-color: #04b5fc !important; /* Azul Carstrip */
+  border-color: #04b5fc !important;
+  color: #000 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 10px rgba(4, 181, 252, 0.45);
+}
+
+/* Separación del toggle */
+.btn-group {
+  gap: 0.5rem !important; /* Espaciado entre los botones */
+}
+
+/* Opcional: Suavizar contraste en modo oscuro */
+.btn-group .btn i {
+  opacity: 0.8;
+}
+/* --- Filtros: ANGOSTO y LARGO --- */
+.vehicles-filter-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+/* 🔹 Aquí controlas qué tan angosto se ve */
+.vehicles-filter-card {
+  width: 100%;
+  max-width: 600px;   /* más angosto; baja si lo quieres aún más cerrado */
+  border-radius: 1rem;
+}
+
+.vehicles-filter-card .card-body {
+  padding: 1rem 1.1rem 0.9rem;
+}
+
+.vehicles-filter-label {
+  font-size: 0.8rem;
+  color: var(--bs-gray-400);
+  margin-bottom: 0.15rem;
+}
+
+.vehicles-filter-input {
+  min-height: 2.4rem;
+  font-size: 0.9rem;
+}
+
+.btn-filter-main {
+  min-height: 2.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.vehicles-filter-actions {
+  align-items: center;
+}
+
+/* Chips de filtros activos */
+.vehicles-filter-chips {
+  font-size: 0.8rem;
+}
+
+.vehicles-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.25);
+  color: var(--bs-gray-200);
+  text-decoration: none;
+  margin-right: 0.25rem;
+}
+
+.vehicles-filter-chip i {
+  font-size: 0.75rem;
+}
+
+/* --- Menú Importar / Exportar propio --- */
+.vehicles-ie-wrapper {
+  position: relative;
+}
+
+.vehicles-ie-toggle {
+  padding-inline: 0.6rem;
+}
+
+/* El menú se superpone, NO mueve toda la página */
+.vehicles-ie-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.3rem;
+  min-width: 220px;
+  background: rgba(10, 10, 20, 0.95);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  padding: 0.4rem 0;
+  z-index: 3000;
+  display: none;
+  backdrop-filter: blur(12px);
+}
+
+.vehicles-ie-menu.show {
+  display: block;
+}
+
+.vehicles-ie-section-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bs-gray-400);
+  padding: 0.25rem 0.9rem;
+}
+
+.vehicles-ie-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--bs-gray-100);
+  font-size: 0.85rem;
+  text-align: left;
+  padding: 0.25rem 0.9rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.vehicles-ie-item i {
+  font-size: 0.9rem;
+}
+
+.vehicles-ie-item:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.vehicles-ie-divider {
+  border-color: rgba(255,255,255,0.08);
+  margin: 0.2rem 0.5rem;
+}
+
+/* Tabla */
+.vehicles-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.vehicles-table thead th {
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+.vehicles-table tbody td {
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+
+.vehicles-actions {
+  white-space: nowrap;
+}
+
+.vehicles-actions .btn-group > .btn {
+  padding-inline: 0.5rem;
+}
+
+/* Responsive: en móvil usamos todo el ancho y ocultamos columnas menos críticas */
+@media (max-width: 991.98px) {
+  .vehicles-filter-card {
+    max-width: 100%;
+  }
+
+  .vehicles-table th.col-color,
+  .vehicles-table td.col-color,
+  .vehicles-table th.col-seg,
+  .vehicles-table td.col-seg,
+  .vehicles-table th.col-modelo,
+  .vehicles-table td.col-modelo,
+  .vehicles-table th.col-activo,
+  .vehicles-table td.col-activo,
+  .vehicles-table th.col-updated,
+  .vehicles-table td.col-updated {
+    display: none;
+  }
+}
+
+

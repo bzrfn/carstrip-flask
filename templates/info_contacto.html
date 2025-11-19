@@ -1,0 +1,106 @@
+{# templates/info_contacto.html #}
+{% extends "base.html" %}
+{% block title %}Contacto · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">
+        <i class="bi bi-envelope me-2"></i> Contacto
+      </h1>
+      <p class="text-muted mb-0 small">
+        Escríbenos si necesitas soporte, una demo o información sobre Carstrip.
+      </p>
+    </div>
+
+    {% if ses_rol == 'admin' %}
+      <a href="{{ url_for('admin_edit_info', slug='contacto') }}"
+         class="btn btn-outline-aurora btn-sm">
+        <i class="bi bi-pencil-square me-1"></i> Editar datos de contacto
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      <div class="card card-elev glass mb-3 h-100">
+        <div class="card-body">
+          <h2 class="h6 fw-semibold mb-2">Datos de contacto</h2>
+
+          <p class="mb-2">
+            <i class="bi bi-geo-alt me-1"></i>
+            <strong>Dirección:</strong><br>
+            <span class="text-muted small">{{ info.direccion }}</span>
+          </p>
+
+          <p class="mb-2">
+            <i class="bi bi-telephone me-1"></i>
+            <strong>Teléfono:</strong><br>
+            <span class="text-muted small">{{ info.telefono }}</span>
+          </p>
+
+          <p class="mb-2">
+            <i class="bi bi-at me-1"></i>
+            <strong>Correo:</strong><br>
+            <span class="text-muted small">{{ info.email }}</span>
+          </p>
+
+          <p class="mb-2">
+            <i class="bi bi-clock me-1"></i>
+            <strong>Horario de atención:</strong><br>
+            <span class="text-muted small">{{ info.horario }}</span>
+          </p>
+
+          <p class="mb-0 text-muted small" style="white-space: pre-line;">
+            {{ info.texto_extra }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="card card-elev glass mb-3">
+        <div class="card-body">
+          <h2 class="h6 fw-semibold mb-3">Envíanos un mensaje</h2>
+
+          <form method="post" action="{{ url_for('contacto') }}" class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label small">Nombre</label>
+              <input type="text" name="nombre" class="form-control form-control-glass" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label small">Correo electrónico</label>
+              <input type="email" name="email" class="form-control form-control-glass" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small">Mensaje</label>
+              <textarea name="mensaje" rows="4" class="form-control form-control-glass" required></textarea>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-neon">
+                <i class="bi bi-send me-1"></i> Enviar mensaje
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card card-elev glass">
+        <div class="card-body p-2">
+          <div class="ratio ratio-16x9">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3980.3470513654916!2d-99.47859472455234!3d19.340414881919273!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d20a1464000001%3A0x1c254456341588a0!2sUniversidad%20Tecnol%C3%B3gica%20del%20Valle%20de%20Toluca!5e1!3m2!1ses-419!2smx!4v1763259298347!5m2!1ses-419!2smx"
+              style="border:0;" allowfullscreen="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

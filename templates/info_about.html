@@ -1,0 +1,71 @@
+{# templates/info_about.html #}
+{% extends "base.html" %}
+{% block title %}Sobre nosotros · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-7">
+      <div class="card glass card-elev p-4 h-100">
+        <h1 class="h3 fw-bold neon-text mb-3">
+          Sobre nosotros
+        </h1>
+        <p class="text-muted">
+          [Aquí va tu texto de quiénes son, qué hacen y por qué existen].
+        </p>
+
+        <hr class="my-4">
+
+        <h2 class="h5 fw-semibold mb-2">Nuestra historia</h2>
+        <p class="text-muted mb-3">
+          [Breve historia de Carstrip, cómo nació la idea, contexto, etc.].
+        </p>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="border rounded-3 p-3 h-100 bg-dark bg-opacity-25">
+              <h3 class="h6 fw-bold mb-2">Misión</h3>
+              <p class="small text-muted mb-0">
+                [Escribe aquí la misión de Carstrip].
+              </p>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="border rounded-3 p-3 h-100 bg-dark bg-opacity-25">
+              <h3 class="h6 fw-bold mb-2">Visión</h3>
+              <p class="small text-muted mb-0">
+                [Escribe aquí la visión de Carstrip].
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="h6 fw-bold mb-2">Nuestros valores</h3>
+          <ul class="small text-muted mb-0">
+            <li>[Valor 1 – por ejemplo: Servicio al cliente excepcional]</li>
+            <li>[Valor 2 – por ejemplo: Transparencia y confianza]</li>
+            <li>[Valor 3 – por ejemplo: Innovación y tecnología]</li>
+            <li>[Valor 4 – por ejemplo: Seguridad y responsabilidad]</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card glass card-elev p-4 h-100">
+        <h2 class="h5 fw-semibold mb-3">Carstrip en pocas palabras</h2>
+        <p class="small text-muted">
+          [Resumen corto de Carstrip, 3–4 líneas máximo].
+        </p>
+        <div class="mt-3">
+          <span class="badge bg-opacity-25 bg-primary text-light me-1 mb-1">Experiencia digital</span>
+          <span class="badge bg-opacity-25 bg-success text-light me-1 mb-1">Gestión de flotas</span>
+          <span class="badge bg-opacity-25 bg-info text-light me-1 mb-1">Automatización</span>
+          <span class="badge bg-opacity-25 bg-warning text-dark me-1 mb-1">Clientes empresariales</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

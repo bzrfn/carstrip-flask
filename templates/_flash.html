@@ -1,0 +1,15 @@
+{# templates/_flash.html #}
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+    <div class="flash-stack">
+      {% for cat, msg in msgs %}
+        <div class="alert alert-{{ cat }} alert-glass d-flex align-items-center" role="alert">
+          <i class="bi {{ 'bi-check-circle' if cat == 'success' else
+                         'bi-exclamation-triangle' if cat in ['warning','danger'] else
+                         'bi-info-circle' }} me-2"></i>
+          <div>{{ msg|safe }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

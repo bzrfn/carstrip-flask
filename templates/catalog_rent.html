@@ -1,0 +1,418 @@
+{# templates/catalog_rent.html #}
+{% extends "base.html" %}
+{% block title %}Rentar vehículo · Carstrip{% endblock %}
+
+{% block content %}
+
+{# Sacamos el precio por día en una variable sencilla #}
+{% set precio_dia_val = v.precio_dia or 0 %}
+
+<div class="container py-4 py-lg-5">
+  <div class="row g-4">
+
+    {# Columna izquierda: info del vehículo + foto #}
+    <div class="col-12 col-lg-5">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+
+          <span class="badge bg-primary bg-opacity-25 text-light mb-2">
+            <i class="bi bi-car-front me-1"></i> Vehículo a rentar
+          </span>
+
+          {% if v._img %}
+            <div class="mb-3">
+              <img
+                src="{{ url_for('static', filename='img/vehicles/' ~ v._img) }}"
+                class="img-fluid rounded-3"
+                alt="Vehículo {{ v.marca }} {{ v.tipo }}"
+              >
+            </div>
+          {% endif %}
+
+          <h4 class="fw-semibold mb-2">
+            {{ v.marca }} {{ v.tipo }}
+          </h4>
+          <p class="text-muted mb-2 small">
+            Placa: <strong>{{ v.placa }}</strong> · Modelo: {{ v.modelo }}
+          </p>
+          <p class="text-muted mb-2 small">
+            Color: {{ v.color }} · Combustible: {{ v.combustible }}
+          </p>
+          <p class="text-muted mb-3 small">
+            Segmento: {{ v.segmento }}
+          </p>
+
+          <div class="alert alert-aurora-subtle mb-0">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-muted">Precio por día</span>
+              <span class="fw-bold h5 mb-0">
+                ${{ '%.2f'|format(precio_dia_val|float) }} MXN
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    {# Columna derecha: formulario + resumen #}
+    <div class="col-12 col-lg-7">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+          <h4 class="fw-semibold mb-3">
+            Completa tu renta
+          </h4>
+
+          <form method="post" novalidate>
+            {{ csrf_token() if csrf_token is defined }}
+
+            <div class="row g-3">
+              {# Fechas #}
+              <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">
+                  Fecha de inicio
+                </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="fecha_inicio"
+                  name="fecha_inicio"
+                  value="{{ fi_str|default('') }}"
+                  required
+                >
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">
+                  Fecha de fin
+                </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="fecha_fin"
+                  name="fecha_fin"
+                  value="{{ ff_str|default('') }}"
+                  required
+                >
+              </div>
+
+              {# Email #}
+              <div class="col-12">
+                <label class="form-label small fw-semibold">
+                  Correo electrónico para confirmación
+                </label>
+                <input
+                  type="email"
+                  class="form-control"
+                  name="email"
+                  value="{{ email|default('') }}"
+                  placeholder="tucorreo@ejemplo.com"
+                  required
+                >
+              </div>
+
+              {# Método de pago #}
+              <div class="col-12">
+                <label class="form-label small fw-semibold d-block mb-1">
+                  Método de pago
+                </label>
+                {% set metodo_sel = metodo|default('') %}
+                <div class="d-flex flex-wrap gap-2">
+                  <div class="form-check me-3">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="metodo_pago"
+                      id="mp_tarjeta"
+                      value="tarjeta"
+                      {% if metodo_sel == 'tarjeta' %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="mp_tarjeta">
+                      Tarjeta
+                    </label>
+                  </div>
+                  <div class="form-check me-3">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="metodo_pago"
+                      id="mp_transferencia"
+                      value="transferencia"
+                      {% if metodo_sel == 'transferencia' %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="mp_transferencia">
+                      Transferencia
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="metodo_pago"
+                      id="mp_paypal"
+                      value="paypal"
+                      {% if metodo_sel == 'paypal' %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="mp_paypal">
+                      PayPal
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {# Datos de tarjeta (solo visibles si se elige tarjeta) #}
+              <div class="col-12" id="cardFields" style="display:none;">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold">
+                      Número de tarjeta
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      name="card_number"
+                      placeholder="XXXX XXXX XXXX XXXX"
+                    >
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold">
+                      Nombre del titular
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      name="card_name"
+                      placeholder="Como aparece en la tarjeta"
+                    >
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">
+                      Expiración (MM/YY)
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      name="card_exp"
+                      placeholder="MM/YY"
+                    >
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">
+                      CVV
+                    </label>
+                    <input
+                      type="password"
+                      class="form-control"
+                      name="card_cvv"
+                      maxlength="4"
+                    >
+                  </div>
+                </div>
+              </div>
+
+              {# Resumen de pago (cálculo + textos según método) #}
+              <div class="col-12">
+                <div
+                  class="card border-0 bg-dark bg-opacity-50 text-light rounded-3"
+                  id="paymentSummary"
+                >
+                  <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="small text-uppercase text-muted">
+                        Resumen de pago
+                      </span>
+                      <span class="badge bg-aurora-gradient small">
+                        Modo estimado
+                      </span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div class="small">
+                        <span id="summaryDays">Selecciona fechas</span>
+                        <span class="text-muted"> · </span>
+                        <span>
+                          ${{ '%.2f'|format(precio_dia_val|float) }}/día
+                        </span>
+                      </div>
+                      <div class="h5 mb-0">
+                        <span id="summaryTotal">$0.00 MXN</span>
+                      </div>
+                    </div>
+
+                    <div class="small text-muted mt-1">
+                      El total se calcula en función de los días seleccionados.
+                    </div>
+
+                    {# Texto base según método de pago #}
+                    <div class="small mt-2" id="paymentMethodHint">
+                      Selecciona un método de pago para ver detalles.
+                    </div>
+
+                    {# Tarjeta de información para TRANSFERENCIA #}
+                    <div id="transferInfo" class="mt-3 d-none">
+                      <div class="p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
+                        <div class="d-flex align-items-center mb-2">
+                          <i class="bi bi-bank2 me-2"></i>
+                          <span class="fw-semibold small">Datos para transferencia</span>
+                        </div>
+                        <ul class="list-unstyled small mb-0">
+                          <li><strong>Banco:</strong> Banco Ejemplo</li>
+                          <li><strong>Cuenta:</strong> 1234567890</li>
+                          <li><strong>CLABE:</strong> 012345678901234567</li>
+                          <li><strong>Beneficiario:</strong> Carstrip Rentas</li>
+                          <li class="mt-1 text-muted">
+                            Usa tu nombre y la placa del vehículo como referencia.
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    {# Bloque vistoso para PAYPAL #}
+                    <div id="paypalInfo" class="mt-3 d-none">
+                      <div class="p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25">
+                        <div class="d-flex align-items-center mb-2">
+                          <div class="me-2 d-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-25" style="width:32px;height:32px;">
+                            <i class="bi bi-paypal"></i>
+                          </div>
+                          <div>
+                            <div class="fw-semibold small">Pago con PayPal (próximamente)</div>
+                            <div class="text-muted small">Estamos preparando una experiencia de pago rápida y segura.</div>
+                          </div>
+                        </div>
+                        <p class="small mb-0 text-muted">
+                          Por ahora, tu renta se registra normalmente y el pago por PayPal se integrará en una fase futura.
+                        </p>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              {# Botón #}
+              <div class="col-12 d-flex justify-content-end">
+                <button type="submit" class="btn btn-aurora px-4">
+                  <i class="bi bi-check2-circle me-1"></i> Confirmar renta
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ==== SCRIPT PEGADO AQUÍ MISMO PARA QUE SÍ SE CARGUE ==== #}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const fiInput = document.getElementById('fecha_inicio');
+    const ffInput = document.getElementById('fecha_fin');
+    const summaryDays = document.getElementById('summaryDays');
+    const summaryTotal = document.getElementById('summaryTotal');
+
+    const metodoTarjeta = document.getElementById('mp_tarjeta');
+    const metodoTransfer = document.getElementById('mp_transferencia');
+    const metodoPaypal = document.getElementById('mp_paypal');
+    const cardFields = document.getElementById('cardFields');
+    const paymentHint = document.getElementById('paymentMethodHint');
+
+    const transferInfo = document.getElementById('transferInfo');
+    const paypalInfo = document.getElementById('paypalInfo');
+
+    // PRECIO POR DÍA directo desde Jinja como número
+    const precioDia = Number('{{ precio_dia_val|float }}') || 0;
+
+    function calcularTotal() {
+      if (!fiInput || !ffInput) return;
+
+      const fiVal = fiInput.value;
+      const ffVal = ffInput.value;
+
+      if (!fiVal || !ffVal) {
+        summaryDays.textContent = 'Selecciona fechas';
+        summaryTotal.textContent = '$0.00 MXN';
+        return;
+      }
+
+      const fiDate = new Date(fiVal);
+      const ffDate = new Date(ffVal);
+
+      let diffMs = ffDate - fiDate;
+      let dias = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      if (isNaN(dias) || dias < 1) {
+        dias = 1;
+      }
+
+      const total = dias * precioDia;
+      summaryDays.textContent = dias + ' día(s)';
+      summaryTotal.textContent = '$' + total.toFixed(2) + ' MXN';
+    }
+
+    function actualizarCardFields() {
+      if (!cardFields) return;
+      if (metodoTarjeta && metodoTarjeta.checked) {
+        cardFields.style.display = 'block';
+      } else {
+        cardFields.style.display = 'none';
+      }
+    }
+
+    function actualizarPaymentUI() {
+      // Texto
+      if (paymentHint) {
+        if (metodoTarjeta && metodoTarjeta.checked) {
+          paymentHint.textContent =
+            'Pagarás ahora con tarjeta. Si los datos son válidos, tu renta se marcará como pagada.';
+        } else if (metodoTransfer && metodoTransfer.checked) {
+          paymentHint.textContent =
+            'Tu renta se registrará como pendiente hasta que realices la transferencia.';
+        } else if (metodoPaypal && metodoPaypal.checked) {
+          paymentHint.textContent =
+            'Registraremos tu renta y en una fase futura podrás completar el pago con PayPal.';
+        } else {
+          paymentHint.textContent =
+            'Selecciona un método de pago para ver detalles.';
+        }
+      }
+
+      // Mostrar / ocultar campos de tarjeta
+      actualizarCardFields();
+
+      // Mostrar / ocultar tarjeta de transferencia
+      if (transferInfo) {
+        if (metodoTransfer && metodoTransfer.checked) {
+          transferInfo.classList.remove('d-none');
+        } else {
+          transferInfo.classList.add('d-none');
+        }
+      }
+
+      // Mostrar / ocultar bloque PayPal
+      if (paypalInfo) {
+        if (metodoPaypal && metodoPaypal.checked) {
+          paypalInfo.classList.remove('d-none');
+        } else {
+          paypalInfo.classList.add('d-none');
+        }
+      }
+    }
+
+    // Listeners fechas
+    if (fiInput) fiInput.addEventListener('change', calcularTotal);
+    if (ffInput) ffInput.addEventListener('change', calcularTotal);
+
+    // Listeners métodos de pago
+    if (metodoTarjeta) metodoTarjeta.addEventListener('change', actualizarPaymentUI);
+    if (metodoTransfer) metodoTransfer.addEventListener('change', actualizarPaymentUI);
+    if (metodoPaypal) metodoPaypal.addEventListener('change', actualizarPaymentUI);
+
+    // Inicial
+    calcularTotal();
+    actualizarPaymentUI();
+  });
+</script>
+
+{% endblock %}

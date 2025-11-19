@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set is_edit = data and data.get('slug') %}
+{% block title %}{{ 'Editar' if is_edit else 'Nueva' }} sucursal · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 fw-bold mb-0">{{ 'Editar' if is_edit else 'Nueva' }} sucursal</h1>
+    <a class="btn btn-outline-light" href="{{ url_for('branches.admin_list') }}"><i class="bi bi-arrow-left"></i> Volver</a>
+  </div>
+
+  <div class="card glass card-elev">
+    <div class="card-body">
+      <form method="post" class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Slug *</label>
+          <input type="text" name="slug" class="form-control form-control-glass text-lowercase" value="{{ data.get('slug','') }}" {{ 'readonly' if is_edit }}>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Nombre *</label>
+          <input type="text" name="nombre" class="form-control form-control-glass" value="{{ data.get('nombre','') }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Dirección *</label>
+          <input type="text" name="direccion" class="form-control form-control-glass" value="{{ data.get('direccion','') }}">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Lat</label>
+          <input type="number" step="any" name="lat" class="form-control form-control-glass" value="{{ data.get('lat','') }}">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Lng</label>
+          <input type="number" step="any" name="lng" class="form-control form-control-glass" value="{{ data.get('lng','') }}">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Teléfono</label>
+          <input type="text" name="telefono" class="form-control form-control-glass" value="{{ data.get('telefono','') }}">
+        </div>
+
+        <div class="col-12 mt-2">
+          <button class="btn btn-neon">{{ 'Actualizar' if is_edit else 'Guardar' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

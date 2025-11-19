@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block title %}Sucursales (Admin) · Carstrip{% endblock %}
+
+{% block content %}
+
+<style>
+  .branches-filter-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .branches-filter-card {
+    width: 100%;
+    max-width: 1300px;
+    border-radius: 1rem;
+  }
+
+  .branches-filter-card .card-body {
+    padding: 1rem 1.1rem 0.9rem;
+  }
+
+  .branches-filter-label {
+    font-size: 0.8rem;
+    color: var(--bs-gray-400);
+    margin-bottom: 0.15rem;
+  }
+
+  .branches-filter-input {
+    min-height: 2.4rem;
+    font-size: 0.9rem;
+  }
+
+  .btn-filter-main {
+    min-height: 2.4rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .branches-filter-actions {
+    align-items: center;
+  }
+
+  .branches-filter-chips {
+    font-size: 0.8rem;
+  }
+
+  .branches-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.25);
+    color: var(--bs-gray-200);
+    text-decoration: none;
+    margin-right: 0.25rem;
+  }
+
+  .branches-filter-chip i {
+    font-size: 0.75rem;
+  }
+
+  #branches-import-panel,
+  #branches-export-panel {
+    font-size: 0.8rem;
+  }
+</style>
+
+<div class="container py-3">
+  <!-- TÍTULO + NUEVA -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0">
+        <i class="bi bi-building-check me-2 neon-text"></i>Sucursales
+      </h1>
+      <div class="text-muted">Administración de sucursales</div>
+      {% if total is not none %}
+      <div class="text-muted small">Total: {{ total }}</div>
+      {% endif %}
+    </div>
+    <a class="btn btn-neon" href="{{ url_for('branches.create_branch') }}">
+      <i class="bi bi-plus-circle me-1"></i>Nueva
+    </a>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="branches-filter-wrapper">
+    <div class="card glass card-elev branches-filter-card">
+      <div class="card-body">
+        <form class="row g-2 align-items-end"
+              method="get"
+              action="{{ url_for('branches.admin_list') }}">
+
+          <!-- Buscar -->
+          <div class="col-12">
+            <label class="form-label branches-filter-label">Buscar</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text"
+                     name="q"
+                     value="{{ q or '' }}"
+                     class="form-control branches-filter-input"
+                     placeholder="Slug, nombre, dirección o teléfono">
+            </div>
+          </div>
+
+          <!-- Botones filtros + Importar/Exportar -->
+          <div class="col-12">
+            <div class="d-flex gap-2 justify-content-end branches-filter-actions flex-wrap mt-1">
+              <button class="btn btn-outline-light btn-filter-main flex-grow-1" type="submit">
+                <i class="bi bi-funnel me-1"></i> Aplicar
+              </button>
+
+              <a class="btn btn-outline-secondary btn-filter-main"
+                 href="{{ url_for('branches.admin_list') }}"
+                 title="Limpiar filtros">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </a>
+
+              <!-- Botón IMPORTAR (abre panel) -->
+              <button type="button"
+                      class="btn btn-outline-success btn-filter-main"
+                      onclick="toggleBranchesImportPanel()"
+                      title="Importar sucursales">
+                <i class="bi bi-box-arrow-in-down me-1"></i> Imp.
+              </button>
+
+              <!-- Botón EXPORTAR (abre panel) -->
+              <button type="button"
+                      class="btn btn-outline-info btn-filter-main"
+                      onclick="toggleBranchesExportPanel()"
+                      title="Exportar sucursales">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Exp.
+              </button>
+            </div>
+          </div>
+
+          <!-- Chips -->
+          <div class="col-12 mt-2 branches-filter-chips">
+            {% if q %}
+              <span class="branches-filter-chip">
+                <span class="text-muted">Texto:</span> <strong>{{ q }}</strong>
+                <a href="{{ url_for('branches.admin_list', q='') }}"
+                   class="text-decoration-none text-light">
+                  <i class="bi bi-x-lg"></i>
+                </a>
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Panel IMPORTAR (oculto por defecto) -->
+          <div class="col-12 mt-2 d-none" id="branches-import-panel">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-muted">Importar sucursales desde:</span>
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button"
+                        class="btn btn-outline-light"
+                        onclick="startBranchesImport('excel')">
+                  <i class="bi bi-file-earmark-excel me-1"></i> Excel (.xlsx)
+                </button>
+                <button type="button"
+                        class="btn btn-outline-light"
+                        onclick="startBranchesImport('csv')">
+                  <i class="bi bi-filetype-csv me-1"></i> CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel EXPORTAR (oculto por defecto) -->
+          <div class="col-12 mt-2 d-none" id="branches-export-panel">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-muted">Exportar sucursales como:</span>
+              <div class="btn-group btn-group-sm" role="group">
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('branches.export_branches',
+                                    fmt='excel',
+                                    q=q) }}">
+                  <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('branches.export_branches',
+                                    fmt='csv',
+                                    q=q) }}">
+                  <i class="bi bi-filetype-csv me-1"></i> CSV
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('branches.export_branches',
+                                    fmt='json',
+                                    q=q) }}">
+                  <i class="bi bi-filetype-json me-1"></i> JSON
+                </a>
+                <a class="btn btn-outline-light"
+                   href="{{ url_for('branches.export_branches',
+                                    fmt='pdf',
+                                    q=q) }}">
+                  <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card glass card-elev">
+    <div class="table-responsive">
+      <table class="table table-dark align-middle mb-0 table-hover">
+        <thead class="table-gradient">
+          <tr>
+            <th>Slug</th>
+            <th>Nombre</th>
+            <th>Dirección</th>
+            <th>Teléfono</th>
+            <th>Lat</th>
+            <th>Lng</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in rows %}
+          <tr>
+            <td class="text-lowercase">{{ s.slug }}</td>
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.direccion }}</td>
+            <td>{{ s.telefono }}</td>
+            <td>{{ s.lat }}</td>
+            <td>{{ s.lng }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-light"
+                 href="{{ url_for('branches.edit_branch', slug=s.slug) }}">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post"
+                    action="{{ url_for('branches.delete_branch', slug=s.slug) }}"
+                    class="d-inline-block"
+                    onsubmit="return confirm('¿Eliminar {{ s.nombre }}?')">
+                <button class="btn btn-sm btn-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">Sin sucursales.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{# IMPORT: formulario oculto #}
+<form id="branches-import-form"
+      class="d-none"
+      method="post"
+      action="{{ url_for('branches.import_branches') }}"
+      enctype="multipart/form-data">
+  <input type="hidden" name="fmt" id="branches-import-fmt">
+  <input type="file" name="file" id="branches-import-file"
+         accept=".xlsx,.xls,.csv,.json">
+</form>
+
+<script>
+  // Mostrar / ocultar panel de importación
+  function toggleBranchesImportPanel() {
+    const panel = document.getElementById('branches-import-panel');
+    if (!panel) return;
+    panel.classList.toggle('d-none');
+  }
+
+  // Mostrar / ocultar panel de exportación
+  function toggleBranchesExportPanel() {
+    const panel = document.getElementById('branches-export-panel');
+    if (!panel) return;
+    panel.classList.toggle('d-none');
+  }
+
+  // Iniciar import dependiendo del formato
+  function startBranchesImport(fmt) {
+    const fmtInput = document.getElementById('branches-import-fmt');
+    const fileInput = document.getElementById('branches-import-file');
+    if (!fmtInput || !fileInput) return;
+
+    fmtInput.value = fmt;   // "excel" o "csv"
+    fileInput.value = '';   // reset
+    fileInput.click();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('branches-import-file');
+    const form = document.getElementById('branches-import-form');
+    const fmtInput = document.getElementById('branches-import-fmt');
+
+    if (fileInput && form && fmtInput) {
+      fileInput.addEventListener('change', function () {
+        if (this.files && this.files.length > 0) {
+          form.submit();
+        }
+      });
+    }
+  });
+</script>
+
+{% endblock %}

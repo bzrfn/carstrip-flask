@@ -1,0 +1,94 @@
+{# templates/info_equipo.html #}
+{% extends "base.html" %}
+{% block title %}Nuestro equipo · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">
+        <i class="bi bi-people me-2"></i> Nuestro equipo
+      </h1>
+      <p class="text-muted mb-0 small">
+        Las personas detrás de la plataforma y la operación diaria.
+      </p>
+    </div>
+
+    {% if ses_rol == 'admin' %}
+      <a href="{{ url_for('admin_edit_info', slug='equipo') }}"
+         class="btn btn-outline-aurora btn-sm">
+        <i class="bi bi-pencil-square me-1"></i> Editar equipo
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="card card-elev glass mb-3">
+    <div class="card-body">
+      <p class="text-muted mb-0" style="white-space: pre-line;">
+        {{ info.intro }}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Miembro 1 -->
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card card-elev h-100 glass text-center p-3">
+        <div class="chip-avatar mb-2">
+          <i class="bi bi-person-badge"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">{{ info.miembro1_nombre }}</h3>
+        <p class="text-secondary small mb-1">{{ info.miembro1_rol }}</p>
+        <p class="text-muted small mb-0" style="white-space: pre-line;">
+          {{ info.miembro1_desc }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Miembro 2 -->
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card card-elev h-100 glass text-center p-3">
+        <div class="chip-avatar mb-2">
+          <i class="bi bi-person-badge"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">{{ info.miembro2_nombre }}</h3>
+        <p class="text-secondary small mb-1">{{ info.miembro2_rol }}</p>
+        <p class="text-muted small mb-0" style="white-space: pre-line;">
+          {{ info.miembro2_desc }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Miembro 3 -->
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card card-elev h-100 glass text-center p-3">
+        <div class="chip-avatar mb-2">
+          <i class="bi bi-person-badge"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">{{ info.miembro3_nombre }}</h3>
+        <p class="text-secondary small mb-1">{{ info.miembro3_rol }}</p>
+        <p class="text-muted small mb-0" style="white-space: pre-line;">
+          {{ info.miembro3_desc }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Miembro 4 -->
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card card-elev h-100 glass text-center p-3">
+        <div class="chip-avatar mb-2">
+          <i class="bi bi-person-badge-fill"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">{{ info.miembro4_nombre }}</h3>
+        <p class="text-secondary small mb-1">{{ info.miembro4_rol }}</p>
+        <p class="text-muted small mb-0" style="white-space: pre-line;">
+          {{ info.miembro4_desc }}
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{# templates/admin_edit_contacto.html #}
+{% extends "base.html" %}
+{% block title %}Editar contacto · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">
+      <i class="bi bi-pencil-square me-2"></i> Editar "Contacto"
+    </h1>
+    <a href="{{ url_for('contacto') }}" class="btn btn-outline-aurora btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Volver a la vista pública
+    </a>
+  </div>
+
+  <div class="card card-elev glass">
+    <div class="card-body">
+      <form method="post" class="row g-3">
+
+        <div class="col-12">
+          <label class="form-label small">Dirección</label>
+          <input type="text" name="direccion" class="form-control form-control-glass"
+                 value="{{ info.direccion }}">
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label small">Teléfono</label>
+          <input type="text" name="telefono" class="form-control form-control-glass"
+                 value="{{ info.telefono }}">
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label small">Correo electrónico</label>
+          <input type="email" name="email" class="form-control form-control-glass"
+                 value="{{ info.email }}">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small">Horario de atención</label>
+          <input type="text" name="horario" class="form-control form-control-glass"
+                 value="{{ info.horario }}">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small">Texto extra / notas para el cliente</label>
+          <textarea name="texto_extra" rows="4"
+                    class="form-control form-control-glass">{{ info.texto_extra }}</textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small">URL de iframe de Google Maps (mapa_embed)</label>
+          <textarea name="mapa_embed" rows="3"
+                    class="form-control form-control-glass">{{ info.mapa_embed }}</textarea>
+          <div class="form-text small">
+            Puedes pegar el código de iframe de Google Maps y copiar solo el valor del atributo
+            <code>src="..."</code>.
+          </div>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end mt-2">
+          <button type="submit" class="btn btn-neon">
+            <i class="bi bi-save me-1"></i> Guardar cambios
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

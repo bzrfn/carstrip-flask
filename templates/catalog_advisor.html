@@ -1,0 +1,199 @@
+{# templates/catalog_advisor.html #}
+{% extends "base.html" %}
+{% block title %}Asesor de renta · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="row g-4">
+
+    {# Columna izquierda: "chat" de preguntas #}
+    <div class="col-12 col-lg-5">
+      <div class="card card-elev h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center mb-3">
+            <div class="chip-avatar me-2">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div>
+              <h5 class="mb-0 fw-semibold">Asesor Carstrip</h5>
+              <span class="text-muted small">Te ayudo a elegir el mejor vehículo</span>
+            </div>
+          </div>
+
+          <div class="mb-3 small text-muted">
+            Responde estas preguntas rápidas y te sugeriré las mejores opciones
+            de nuestra flota de catálogo.
+          </div>
+
+          <form method="post" class="mt-auto">
+            {{ csrf_token() if csrf_token is defined }}
+
+            {# Tipo de vehículo #}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">
+                1. ¿Qué tipo de vehículo prefieres?
+              </label>
+              <select name="tipo_pref" class="form-select form-select-sm">
+                <option value="">No estoy seguro</option>
+                <option value="auto" {% if prefs.tipo_pref == 'auto' %}selected{% endif %}>Auto / Sedán</option>
+                <option value="suv" {% if prefs.tipo_pref == 'suv' %}selected{% endif %}>SUV / Camioneta</option>
+                <option value="pickup" {% if prefs.tipo_pref == 'pickup' %}selected{% endif %}>Pickup</option>
+              </select>
+            </div>
+
+            {# Segmento #}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">
+                2. ¿Qué nivel buscas?
+              </label>
+              <select name="segmento_pref" class="form-select form-select-sm">
+                <option value="">Cualquiera</option>
+                <option value="econ" {% if 'econ' in (prefs.segmento_pref or '') %}selected{% endif %}>Económico</option>
+                <option value="inter" {% if 'inter' in (prefs.segmento_pref or '') %}selected{% endif %}>Intermedio</option>
+                <option value="premium" {% if 'premium' in (prefs.segmento_pref or '') %}selected{% endif %}>Premium</option>
+              </select>
+            </div>
+
+            {# Combustible #}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">
+                3. ¿Alguna preferencia de combustible?
+              </label>
+              <select name="comb_pref" class="form-select form-select-sm">
+                <option value="cualquiera" {% if prefs.comb_pref == 'cualquiera' %}selected{% endif %}>Me da igual</option>
+                <option value="gasolina" {% if prefs.comb_pref == 'gasolina' %}selected{% endif %}>Gasolina</option>
+                <option value="diesel" {% if prefs.comb_pref == 'diesel' %}selected{% endif %}>Diésel</option>
+                <option value="híbrido" {% if prefs.comb_pref == 'híbrido' %}selected{% endif %}>Híbrido</option>
+              </select>
+            </div>
+
+            {# Uso principal #}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">
+                4. ¿Dónde lo usarás principalmente?
+              </label>
+              <select name="uso" class="form-select form-select-sm">
+                <option value="">Uso general</option>
+                <option value="ciudad" {% if prefs.uso == 'ciudad' %}selected{% endif %}>Ciudad</option>
+                <option value="carretera" {% if prefs.uso == 'carretera' %}selected{% endif %}>Carretera</option>
+                <option value="mixto" {% if prefs.uso == 'mixto' %}selected{% endif %}>Mixto</option>
+              </select>
+            </div>
+
+            {# Presupuesto #}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">
+                5. ¿Cuál es tu presupuesto máximo por día? (MXN)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="50"
+                name="presupuesto"
+                class="form-control form-control-sm"
+                value="{{ prefs.presupuesto or '' }}"
+                placeholder="Ej. 1200"
+              >
+              <div class="form-text small text-muted">
+                Lo usaré para priorizar opciones que respeten tu presupuesto.
+              </div>
+            </div>
+
+            <div class="d-grid mt-3">
+              <button type="submit" class="btn btn-aurora">
+                <i class="bi bi-stars me-1"></i> Buscar mejor opción
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {# Columna derecha: recomendaciones #}
+    <div class="col-12 col-lg-7">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-compass me-2 fs-4 text-warning"></i>
+            <div>
+              <h5 class="mb-0 fw-semibold">Recomendaciones para ti</h5>
+              <span class="text-muted small">
+                Basadas en tus respuestas y nuestro catálogo fijo de vehículos.
+              </span>
+            </div>
+          </div>
+
+          {% if recomendaciones %}
+            <div class="row g-3">
+              {% for v in recomendaciones %}
+                <div class="col-12">
+                  <div class="card border-0 bg-dark bg-opacity-25 text-light rounded-3 p-2 d-flex flex-row gap-3 align-items-center">
+                    <div class="advisor-thumb">
+                      {% if v._img %}
+                        <img
+                          src="{{ url_for('static', filename='img/vehicles/' ~ v._img) }}"
+                          alt="{{ v.marca }} {{ v.tipo }}"
+                          class="img-fluid rounded-3"
+                        >
+                      {% else %}
+                        <div class="placeholder-thumb d-flex align-items-center justify-content-center">
+                          <i class="bi bi-car-front fs-3"></i>
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                          <div class="fw-semibold">
+                            {{ v.marca }} {{ v.tipo }}
+                          </div>
+                          <div class="small text-muted">
+                            Placa: {{ v.placa }} · Modelo: {{ v.modelo }}
+                          </div>
+                          <div class="small text-muted">
+                            {{ v.segmento }} · {{ v.combustible }}
+                          </div>
+                        </div>
+                        <div class="text-end">
+                          <div class="fw-bold h5 mb-0">
+                            ${{ '%.2f'|format(v.precio_dia or 0) }}
+                          </div>
+                          <div class="small text-muted">
+                            por día
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('catalog.detail', vid=v._id) }}"
+                           class="btn btn-sm btn-outline-aurora">
+                          Ver detalles
+                        </a>
+                        <a href="{{ url_for('catalog.rent_vehicle', vid=v._id) }}"
+                           class="btn btn-sm btn-aurora">
+                          Rentar ahora
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-chat-dots fs-2 mb-2 d-block"></i>
+              <p class="mb-1">
+                Responde las preguntas del asistente para ver las mejores opciones para ti.
+              </p>
+              <p class="small mb-0">
+                Si ya respondiste y no aparecen resultados, intenta ampliar tu presupuesto
+                o dejar algún campo en “cualquiera”.
+              </p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

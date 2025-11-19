@@ -1,0 +1,92 @@
+/* static/css/custom.css */
+
+/* Fondo general con gradiente */
+.bg-app {
+  background: radial-gradient(1200px 600px at 15% 10%, #e8f0ff 0%, rgba(232,240,255,0) 55%),
+              radial-gradient(900px 500px at 85% 20%, #fff0f7 0%, rgba(255,240,247,0) 55%),
+              linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%);
+  min-height: 100vh;
+}
+
+/* Navbar de cristal */
+.navbar-glass {
+  backdrop-filter: saturate(150%) blur(10px);
+  background: rgba(255,255,255,0.7) !important;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+/* Marca con degradado */
+.brand-gradient {
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Tarjetas glass */
+.glass, .card.glass {
+  background: rgba(255,255,255,0.82);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 8px 24px rgba(16,24,40,0.06);
+  border-radius: 16px;
+}
+
+/* Sección superior de auth */
+.auth-hero {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Apilado de flashes */
+.flash-stack .alert {
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.alert-glass {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Altura útil de pantalla */
+.min-vh-80 {
+  min-height: 80vh;
+}
+
+/* Botones suaves */
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  border: none;
+}
+.btn-primary:hover { filter: brightness(0.98); }
+
+.btn-success {
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+  border: none;
+}
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  border: none;
+}
+
+/* Inputs */
+.form-control, .form-select {
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+/* Cards elevación */
+.card-elev {
+  border-radius: 18px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 10px 30px rgba(16,24,40,0.06);
+}
+
+/* Tablas ligeras */
+.table thead th {
+  background: #f8fafc;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.table tbody tr:hover {
+  background: rgba(37,99,235,0.04);
+}

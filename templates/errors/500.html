@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Error del servidor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="{{ url_for('static', filename='css/theme-aurora.css') }}" rel="stylesheet">
+</head>
+<body class="p-4">
+  <div class="container">
+    <div class="card card-elev p-4 text-center">
+      <h1 class="mb-2">500</h1>
+      <p class="text-muted mb-3">Ocurrió un error inesperado.</p>
+      <a class="btn btn-outline-aurora" href="{{ url_for('home') }}">Volver al inicio</a>
+    </div>
+  </div>
+</body>
+</html>

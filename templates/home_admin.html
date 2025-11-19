@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Panel Administrador · Carstrip{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mb-4">
+    <h1 class="display-6 fw-bold mb-2">
+      Bienvenido, {{ usuario }}
+    </h1>
+    <p class="text-muted">
+      Panel de administración — gestión de vehículos, usuarios, sucursales, rentas, operaciones, laboratorio de precios y contenido informativo.
+    </p>
+  </div>
+
+  <div class="row g-4">
+    {# CARD Vehículos #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-car-front fs-2 text-primary me-2"></i>
+          <h5 class="fw-semibold mb-0">Vehículos</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Administra toda la flota disponible: tipos, modelos, precios y disponibilidad.
+        </p>
+        <a href="{{ url_for('vehicles.list_vehicles') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-wrench-adjustable me-2"></i> Gestionar Vehículos
+        </a>
+      </div>
+    </div>
+
+    {# CARD Usuarios #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-people fs-2 text-success me-2"></i>
+          <h5 class="fw-semibold mb-0">Usuarios</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Crea, edita o elimina cuentas de usuarios y asigna roles según las necesidades.
+        </p>
+        <a href="{{ url_for('users.admin_list') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-person-gear me-2"></i> Gestionar Usuarios
+        </a>
+      </div>
+    </div>
+
+    {# CARD Sucursales #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-geo-alt fs-2 text-danger me-2"></i>
+          <h5 class="fw-semibold mb-0">Sucursales</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Administra las ubicaciones y horarios de las sucursales disponibles en todo el país.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <a href="{{ url_for('branches.map_view') }}" class="btn btn-outline-aurora">
+            <i class="bi bi-map me-1"></i> Ver mapa
+          </a>
+          <a href="{{ url_for('branches.admin_list') }}" class="btn btn-aurora">
+            <i class="bi bi-building-add me-1"></i> Gestionar sucursales
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {# CARD Operaciones #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-graph-up-arrow fs-2 text-warning me-2"></i>
+          <h5 class="fw-semibold mb-0">Operaciones</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Consulta las métricas de desempeño y reportes de rentas recientes.
+        </p>
+        <a href="{{ url_for('operations.index') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-activity me-2"></i> Ver Operaciones
+        </a>
+      </div>
+    </div>
+
+    {# CARD Rentas #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-credit-card-2-front fs-2 text-info me-2"></i>
+          <h5 class="fw-semibold mb-0">Rentas</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Revisa rentas activas, pagos con tarjeta, transferencias y rentas archivadas.
+        </p>
+        <a href="{{ url_for('catalog.admin_rentas') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-journal-text me-2"></i> Gestionar Rentas
+        </a>
+      </div>
+    </div>
+
+    {# CARD Laboratorio de precios #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev card-admin-pricing h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-cash-coin fs-2 text-warning me-2"></i>
+          <h5 class="fw-semibold mb-0">Laboratorio de precios</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Explora y simula tarifas de renta por día usando el modelo de regresión polinómica
+          interno de Carstrip. Ideal para ajustar estrategias de precios.
+        </p>
+        <a href="{{ url_for('catalog.admin_pricing_lab') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-sliders me-2"></i> Abrir laboratorio
+        </a>
+      </div>
+    </div>
+
+    {# ====== NUEVAS CARDS: CONTENIDO INFORMATIVO ====== #}
+
+    {# Editar "Sobre nosotros" #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-info-circle fs-2 text-primary me-2"></i>
+          <h5 class="fw-semibold mb-0">Editar "Sobre nosotros"</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Actualiza la historia, misión, visión y valores que se muestran en la página informativa.
+        </p>
+        <a href="{{ url_for('admin_edit_info', slug='sobre_nosotros') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-pencil-square me-2"></i> Editar sección
+        </a>
+      </div>
+    </div>
+
+    {# Editar "Nuestro equipo" #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-people-fill fs-2 text-success me-2"></i>
+          <h5 class="fw-semibold mb-0">Editar "Nuestro equipo"</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Gestiona la información de los integrantes del equipo que se muestra a los usuarios.
+        </p>
+        <a href="{{ url_for('admin_edit_info', slug='equipo') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-pencil-square me-2"></i> Editar sección
+        </a>
+      </div>
+    </div>
+
+    {# Editar "Contacto" #}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-elev h-100 p-4 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-envelope-paper fs-2 text-danger me-2"></i>
+          <h5 class="fw-semibold mb-0">Editar "Contacto"</h5>
+        </div>
+        <p class="text-muted flex-grow-1">
+          Modifica dirección, teléfono, correo y mensajes mostrados en la página de contacto.
+        </p>
+        <a href="{{ url_for('admin_edit_info', slug='contacto') }}" class="btn btn-aurora mt-2">
+          <i class="bi bi-pencil-square me-2"></i> Editar sección
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

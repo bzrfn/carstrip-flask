@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Reportes · Carstrip{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 fw-bold mb-0">Reportes y Cálculos</h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('home.index') }}">← Inicio</a>
+</div>
+
+<div class="card shadow-sm card-raise mb-4">
+  <div class="card-body">
+    <form class="row gy-2 gx-2 align-items-end" method="GET" action="{{ url_for('reports.index') }}">
+      <div class="col-12 col-md-9">
+        <label class="form-label">Selecciona una operación</label>
+        <select class="form-select form-select-lg" name="op" required>
+          <option value="" disabled {{ 'selected' if not selected else '' }}>Elige…</option>
+          {% for key,label,kind in operations %}
+            <option value="{{ key }}" {{ 'selected' if selected == key else '' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-grid">
+        <button class="btn btn-primary btn-lg" type="submit">Calcular</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected %}
+  <div class="card shadow-sm card-raise">
+    <div class="card-body">
+      <h2 class="h5 fw-semibold mb-3">
+        {% for key,label,kind in operations %}{% if key == selected %}{{ label }}{% endif %}{% endfor %}
+      </h2>
+
+      {% if result_type in ['number', 'number_money', 'percent'] %}
+        <div class="display-5 fw-bold">
+          {% if result_type == 'number' %}
+            {{ result_data }}
+          {% elif result_type == 'number_money' %}
+            $ {{ "%0.2f"|format(result_data) }}
+          {% elif result_type == 'percent' %}
+            {{ result_data }}%
+          {% endif %}
+        </div>
+      {% elif result_type == 'table' %}
+        {% set headers = result_data.headers %}
+        {% set rows = result_data.rows %}
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle">
+            <thead>
+              <tr>
+                {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+                <tr>
+                  {% for c in r %}
+                    <td>
+                      {% if c is number and ('Promedio' in headers[loop.index0] or 'Mín' in headers[loop.index0] or 'Máx' in headers[loop.index0]) %}
+                        $ {{ "%0.2f"|format(c) }}
+                      {% else %}
+                        {{ c }}
+                      {% endif %}
+                    </td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+              {% if rows|length == 0 %}
+                <tr><td colspan="{{ headers|length }}" class="text-center text-secondary py-4">Sin datos.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-secondary">Selecciona una operación y presiona “Calcular”.</div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info shadow-sm">Elige una operación para ver su resultado.</div>
+{% endif %}
+
+{% endblock %}

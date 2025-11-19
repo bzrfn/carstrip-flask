@@ -1,0 +1,168 @@
+{# templates/vehicle_form.html #}
+{% extends "base.html" %}
+{% set is_edit = data and data.get('placa') %}
+{% block title %}{{ 'Editar' if is_edit else 'Nuevo' }} vehículo · Carstrip{% endblock %}
+
+{% block content %}
+
+{# Parametros de retorno desde la lista de vehículos #}
+{% set back_q = request.args.get('q', '') %}
+{% set back_per_page = request.args.get('per_page', '') %}
+{% set back_suc = request.args.get('suc', '') %}
+{% set back_page = request.args.get('page', '') %}
+
+<div class="container py-3">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 fw-bold mb-0">{{ 'Editar' if is_edit else 'Nuevo' }} vehículo</h1>
+
+    {# Botón Volver que respeta la página y filtros desde donde venías #}
+    <a class="btn btn-outline-light"
+       href="{{ url_for(
+              'vehicles.list_vehicles',
+              q=back_q or None,
+              per_page=back_per_page or None,
+              suc=back_suc or None,
+              page=back_page or None
+            ) }}">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+  </div>
+
+  <div class="card glass card-elev">
+    <div class="card-body">
+      <form method="post" class="row g-3">
+
+        <!-- Placa / Marca / Tipo -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Placa *</label>
+          <input type="text"
+                 name="placa"
+                 class="form-control form-control-glass text-uppercase"
+                 value="{{ data.get('placa','') }}"
+                 {{ 'readonly' if is_edit }}>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Marca *</label>
+          <input type="text"
+                 name="marca"
+                 class="form-control form-control-glass"
+                 value="{{ data.get('marca','') }}">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Tipo *</label>
+          <select name="tipo" class="form-select form-control-glass" required>
+            {% for t in TIPOS %}
+              <option value="{{ t }}" {% if data.get('tipo') == t %}selected{% endif %}>
+                {{ t|capitalize }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Color / Combustible / Segmento -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Color</label>
+          <input type="text"
+                 name="color"
+                 class="form-control form-control-glass"
+                 value="{{ data.get('color','') }}">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Combustible *</label>
+          <select name="combustible" class="form-select form-control-glass" required>
+            {% for c in COMB %}
+              <option value="{{ c }}" {% if data.get('combustible') == c %}selected{% endif %}>
+                {{ c|capitalize }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Segmento</label>
+          <select name="segmento" class="form-select form-control-glass">
+            {% for s in SEGS %}
+              <option value="{{ s }}" {% if data.get('segmento') == s %}selected{% endif %}>
+                {{ s|capitalize }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Modelo / Precio / Disponible -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Modelo</label>
+          <input type="number"
+                 name="modelo"
+                 class="form-control form-control-glass"
+                 value="{{ data.get('modelo','') }}">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Precio por día *</label>
+          <input type="number"
+                 step="0.01"
+                 name="precio_dia"
+                 class="form-control form-control-glass"
+                 value="{{ data.get('precio_dia','') }}"
+                 required>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Disponible</label>
+          <select name="disponible" class="form-select form-control-glass">
+            <option value="on" {% if data.get('disponible', True) %}selected{% endif %}>Sí</option>
+            <option value="" {% if not data.get('disponible', True) %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+        <!-- Sucursal -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Sucursal</label>
+          <select name="sucursal_slug" class="form-select form-control-glass">
+            <option value="">— Sin sucursal —</option>
+            {% for s in SUCURSALES %}
+              <option value="{{ s.slug }}"
+                      {% if data.get('sucursal_slug') == s.slug %}selected{% endif %}>
+                {{ s.nombre }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {# --- Sólo para vehículos en catálogo fijo --- #}
+        {% if data.get('fixed_catalog') %}
+          <div class="col-12">
+            <div class="alert alert-info py-2">
+              Este vehículo forma parte del
+              <strong>catálogo fijo</strong>
+              (slot #{{ data.get('fixed_order') or '—' }} · imagen
+              <code>{{ data.get('_img') or '' }}</code>).
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input"
+                     type="checkbox"
+                     id="catalog_activo"
+                     name="catalog_activo"
+                     {% if data.get('catalog_activo', True) %}checked{% endif %}>
+              <label class="form-check-label" for="catalog_activo">
+                Mostrar este vehículo en el catálogo público
+              </label>
+            </div>
+            <small class="text-muted">
+              Si desmarcas esta opción, el vehículo sigue existiendo y mantiene su slot,
+              pero NO aparecerá en el catálogo para los usuarios.
+            </small>
+          </div>
+        {% endif %}
+
+        <div class="col-12 mt-3">
+          <button class="btn btn-neon">
+            {{ 'Actualizar' if is_edit else 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

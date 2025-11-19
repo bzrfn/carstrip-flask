@@ -1,0 +1,296 @@
+{# templates/chatbot.html #}
+{% extends "base.html" %}
+{% block title %}Asesor de vehículos · Carstrip{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-lg-5">
+  <div class="row g-4">
+
+    {# COLUMNA IZQUIERDA: FORMULARIO DEL ASESOR #}
+    <div class="col-12 col-lg-5">
+      <div class="card card-elev h-100">
+        <div class="card-body">
+          <span class="badge bg-primary bg-opacity-25 text-light mb-2">
+            <i class="bi bi-robot me-1"></i> Asesor inteligente
+          </span>
+          <h4 class="fw-semibold mb-2">¿Qué vehículo necesitas?</h4>
+          <p class="text-muted small mb-3">
+            Responde estas preguntas y te sugeriremos la mejor opción de nuestro catálogo.
+          </p>
+
+          <form method="post" class="row g-3" novalidate>
+            {{ csrf_token() if csrf_token is defined }}
+
+            {# Presupuesto #}
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                1. ¿Cuál es tu presupuesto por día?
+              </label>
+              {% set presup = respuestas.get('presupuesto', '') %}
+              <select name="presupuesto" class="form-select" required>
+                <option value="">Selecciona una opción</option>
+                <option value="bajo"  {% if presup == 'bajo' %}selected{% endif %}>Bajo (hasta ~$800 MXN)</option>
+                <option value="medio" {% if presup == 'medio' %}selected{% endif %}>Medio (~$700 a $1,500 MXN)</option>
+                <option value="alto"  {% if presup == 'alto' %}selected{% endif %}>Alto (más de $1,000 MXN)</option>
+              </select>
+            </div>
+
+            {# Pasajeros #}
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-semibold">
+                2. ¿Cuántos pasajeros viajarán?
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="10"
+                step="1"
+                name="pasajeros"
+                class="form-control"
+                value="{{ respuestas.get('pasajeros', '') }}"
+                placeholder="Ej. 4"
+                required
+              >
+            </div>
+
+            {# Uso principal #}
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-semibold">
+                3. Uso principal del vehículo
+              </label>
+              {% set uso = respuestas.get('uso', '') %}
+              <select name="uso" class="form-select" required>
+                <option value="">Selecciona una opción</option>
+                <option value="ciudad"   {% if uso == 'ciudad' %}selected{% endif %}>Ciudad</option>
+                <option value="carretera"{% if uso == 'carretera' %}selected{% endif %}>Carretera</option>
+                <option value="familiar" {% if uso == 'familiar' %}selected{% endif %}>Viajes familiares</option>
+                <option value="trabajo"  {% if uso == 'trabajo' %}selected{% endif %}>Trabajo / carga ligera</option>
+              </select>
+            </div>
+
+            {# Equipaje #}
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                4. ¿Cuánto equipaje llevarás?
+              </label>
+              {% set equipaje = respuestas.get('equipaje', '') %}
+              <div class="d-flex flex-wrap gap-2">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="equipaje"
+                    id="eq_poco"
+                    value="poco"
+                    {% if equipaje == 'poco' %}checked{% endif %}
+                  >
+                  <label class="form-check-label small" for="eq_poco">
+                    Poco
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="equipaje"
+                    id="eq_medio"
+                    value="medio"
+                    {% if equipaje == 'medio' %}checked{% endif %}
+                  >
+                  <label class="form-check-label small" for="eq_medio">
+                    Medio
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="equipaje"
+                    id="eq_mucho"
+                    value="mucho"
+                    {% if equipaje == 'mucho' %}checked{% endif %}
+                  >
+                  <label class="form-check-label small" for="eq_mucho">
+                    Mucho
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {# Transmisión preferida #}
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-semibold">
+                5. Preferencia de transmisión
+              </label>
+              {% set t_pref = respuestas.get('transmision_pref', '') %}
+              <select name="transmision_pref" class="form-select">
+                <option value="">Indiferente</option>
+                <option value="auto"   {% if t_pref == 'auto' %}selected{% endif %}>Automática</option>
+                <option value="manual" {% if t_pref == 'manual' %}selected{% endif %}>Manual</option>
+              </select>
+            </div>
+
+            {# Combustible preferido #}
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-semibold">
+                6. Combustible preferido
+              </label>
+              {% set c_pref = respuestas.get('combustible_pref', '') %}
+              <select name="combustible_pref" class="form-select">
+                <option value="indiferente" {% if c_pref in ['', 'indiferente'] %}selected{% endif %}>Indiferente</option>
+                <option value="gasolina"    {% if c_pref == 'gasolina' %}selected{% endif %}>Gasolina</option>
+                <option value="diesel"      {% if c_pref == 'diesel' %}selected{% endif %}>Diésel</option>
+                <option value="hibrido"     {% if c_pref == 'hibrido' %}selected{% endif %}>Híbrido</option>
+                <option value="electrico"   {% if c_pref == 'electrico' %}selected{% endif %}>Eléctrico</option>
+              </select>
+            </div>
+
+            {# Botón #}
+            <div class="col-12 d-flex justify-content-end pt-2">
+              <button type="submit" class="btn btn-aurora px-4">
+                <i class="bi bi-magic me-1"></i> Recomendar vehículo
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {# COLUMNA DERECHA: RECOMENDACIÓN #}
+    <div class="col-12 col-lg-7">
+      <div class="card card-elev h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="fw-semibold mb-0">
+              Recomendación personalizada
+            </h4>
+            <span class="badge bg-aurora-gradient small">
+              Asesor Carstrip
+            </span>
+          </div>
+
+          {% if recomendacion %}
+            {# --- VEHÍCULO PRINCIPAL --- #}
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-12 col-md-5">
+                {% set img_name = recomendacion.get('_img', 'vehiculo-default.jpg') %}
+                <div class="ratio ratio-16x9 rounded overflow-hidden chatbot-main-img">
+                  <img
+                    src="{{ url_for('static', filename='img/vehicles/' ~ img_name) }}"
+                    alt="Vehículo recomendado"
+                    class="w-100 h-100 object-fit-cover"
+                    onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/vehiculo-default.jpg') }}';"
+                  >
+                </div>
+              </div>
+              <div class="col-12 col-md-7">
+                <h5 class="fw-bold mb-1">
+                  {{ recomendacion.get('marca','') }} {{ recomendacion.get('tipo','') }}
+                </h5>
+                <p class="text-muted small mb-1">
+                  Placa: <strong>{{ recomendacion.get('placa','') }}</strong>
+                  · Modelo: {{ recomendacion.get('modelo','') }}
+                </p>
+                <p class="text-muted small mb-1">
+                  Segmento: {{ recomendacion.get('segmento','—') }}
+                  · Combustible: {{ recomendacion.get('combustible','—') }}
+                </p>
+                <p class="text-muted small mb-2">
+                  Capacidad aprox.: {{ recomendacion.get('capacidad_pasajeros') or recomendacion.get('pasajeros') or 'N/D' }} pasajeros
+                </p>
+
+                {% set precio = recomendacion.get('precio_dia') or 0 %}
+                <div class="alert alert-aurora-subtle py-2 px-3 mb-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Precio estimado por día</span>
+                    <span class="fw-bold">
+                      ${{ '%.2f'|format(precio|float) }} MXN
+                    </span>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <a
+                    href="{{ url_for('catalog.detail', vid=recomendacion['_id'], from_chatbot=1) }}"
+                    class="btn btn-sm btn-outline-light"
+                  >
+                    <i class="bi bi-eye me-1"></i> Ver detalle
+                  </a>
+                  <a
+                    href="{{ url_for('catalog.rent_vehicle', vid=recomendacion['_id']) }}"
+                    class="btn btn-sm btn-aurora"
+                  >
+                    <i class="bi bi-calendar-check me-1"></i> Rentar este vehículo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {# --- OTRAS OPCIONES (TOP 3) --- #}
+            {% if candidatos and candidatos|length > 1 %}
+              <hr class="my-3">
+              <p class="small text-muted mb-2">
+                Otras opciones que también encajan con tus respuestas:
+              </p>
+              <div class="row g-3">
+                {% for c in candidatos %}
+                  {% if c['_id'] != recomendacion['_id'] %}
+                    <div class="col-12 col-md-6">
+                      <div class="card chatbot-option-card h-100 border-0 bg-dark bg-opacity-25">
+                        <div class="ratio ratio-16x9 rounded-top overflow-hidden chatbot-option-thumb">
+                          {% set img_c = c.get('_img', 'vehiculo-default.jpg') %}
+                          <img
+                            src="{{ url_for('static', filename='img/vehicles/' ~ img_c) }}"
+                            alt="Vehículo alternativo"
+                            class="w-100 h-100 object-fit-cover"
+                            onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/vehiculo-default.jpg') }}';"
+                          >
+                        </div>
+                        <div class="card-body py-2 d-flex flex-column">
+                          <h6 class="fw-semibold mb-1">
+                            {{ c.get('marca','') }} {{ c.get('tipo','') }}
+                          </h6>
+                          <p class="small text-muted mb-1">
+                            Segmento: {{ c.get('segmento','—') }}
+                          </p>
+                          {% set p2 = c.get('precio_dia') or 0 %}
+                          <p class="small mb-2">
+                            Desde <strong>${{ '%.2f'|format(p2|float) }} MXN/día</strong>
+                          </p>
+                          <a
+                            href="{{ url_for('catalog.detail', vid=c['_id'], from_chatbot=1) }}"
+                            class="btn btn-sm btn-outline-light w-100 mt-auto"
+                          >
+                            Ver vehículo
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+          {% else %}
+            {# SIN RECOMENDACIÓN AÚN (GET o primera vez) #}
+            <div class="d-flex flex-column align-items-center justify-content-center text-center flex-grow-1 py-4">
+              <div class="rounded-circle bg-dark bg-opacity-50 d-flex align-items-center justify-content-center mb-3"
+                   style="width: 72px; height: 72px;">
+                <i class="bi bi-chat-dots fs-2 text-light"></i>
+              </div>
+              <h5 class="fw-semibold mb-2">Responde el formulario para comenzar</h5>
+              <p class="text-muted small mb-0" style="max-width: 380px;">
+                En cuanto completes las preguntas del asesor, te mostraremos aquí la mejor opción de
+                vehículo según tu presupuesto, pasajeros y tipo de uso.
+              </p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
